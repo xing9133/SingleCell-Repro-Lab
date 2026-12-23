@@ -1,0 +1,46 @@
+name: Case001 twelve-panel figure
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'paper_cases/Case001_Myeloid_Figure/**'
+      - 'tests/case001/**'
+      - '.github/workflows/case001-figure.yml'
+      - 'environments/Visualization/**'
+permissions:
+  contents: read
+jobs:
+  render-fixture:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      CASE001_INPUT: data/case001_fixture
+      CASE001_OUTPUT: results/case001_fixture
+      CASE001_TARGET: "0"
+      CASE001_FIXTURE: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environments/Visualization/environment.yml
+          cache-environment: true
+          init-shell: bash
+      - name: Real public expression and explicit synthetic rendering fixtures
+        shell: bash -el {0}
+        run: |
+          set -euo pipefail
+          bash tests/seurat_v5/run_pbmc3k.sh
+          Rscript --vanilla tests/case001/prepare_fixture.R
+          mkdir -p results/case001_fixture
+          Rscript --vanilla paper_cases/Case001_Myeloid_Figure/Figure2_Analysis_and_Plot.R 2>&1 | tee results/case001_fixture/render.log
+          Rscript --vanilla tests/case001/verify_outputs.R | tee results/case001_fixture/validation.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: case001-TEST-FIXTURE-not-biological-results
+          path: results/case001_fixture/
+          retention-days: 7
+          if-no-files-found: warn

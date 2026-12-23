@@ -28,7 +28,7 @@ scaled expression 是 Seurat DotPlot 按基因缩放的群均值，不是 logFC 
 
 方法文档：[ComplexHeatmap](https://jokergoo.github.io/ComplexHeatmap-reference/book/)、[ggplot2](https://ggplot2.tidyverse.org/)、[patchwork](https://patchwork.data-imaginist.com/)、[Seurat DotPlot](https://satijalab.org/seurat/reference/dotplot)。设计为原创通用模板，不宣称这些工具或示例来自某篇指定论文。
 
-验收：独立 GitHub Actions 使用公开 PBMC3k 真实数据生成三张 PDF，验证 source data 及文件输出。具体实跑结果以 Actions 为准。
+验收：独立 GitHub Actions 使用公开 PBMC3k 真实数据生成三张 PDF，验证 source data 及文件输出。[真实 PBMC3k 实跑已通过](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51359321651)。
 
 ## 后续专题（按真实论文 Figure 的优先级添加）
 - CellChat: 特定通路跨组配体-受体气泡图、多矩阵比较、弦图；保留原始通信评分含义。

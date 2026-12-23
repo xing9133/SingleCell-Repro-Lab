@@ -1,0 +1,11 @@
+# 来源与边界
+- Wang et al. Multi-omics mapping identifies a C/EBPβ-S100a4⁺ macrophage axis as a therapeutic target in acute spinal cord injury. Journal of Translational Medicine 2026;24:870. DOI 10.1186/s12967-026-08239-2, Fig.2.
+- https://link.springer.com/article/10.1186/s12967-026-08239-2
+- 原文声明数据按请求提供；公开作者绘图源码未找到，commit/代码许可未核实。原文文章许可 CC BY-NC-ND 4.0，仓库不再分发原图、改编图或作者内容；代码为自主实现。
+- 原文鸣谢数据 GSE162610、GSE182803、GSE189070、GSE196928、Figshare 17702045；这里只记录来源，不声称已下载验证或整合。
+- 原文 Methods: 髓系再聚类、Wilcoxon/Bonferroni、clusterProfiler、CytoTRACE2、Monocle3（以 c05 为根）。迁移时不继承原文 0.3 resolution 或根节点，用户自行决定。
+- Seurat FindMarkers: https://satijalab.org/seurat/reference/findmarkers
+- Monocle3: https://cole-trapnell-lab.github.io/monocle3/docs/trajectories/
+- CytoTRACE2: https://github.com/digitalcytometry/cytotrace2
+- ComplexHeatmap: https://jokergoo.github.io/ComplexHeatmap-reference/book/
+- patchwork: https://patchwork.data-imaginist.com/

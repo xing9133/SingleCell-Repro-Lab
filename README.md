@@ -16,7 +16,7 @@
 ## 重点：论文可视化专题库
 已经完成常规分析时，直接使用现有分析对象或导出表格，按论文 Figure/Panel 学习和绘制复杂图形。优先查作者源码与官方绘图方法，避免重复计算。
 
-- [专题 01：Marker Atlas 多注释双热图、气泡矩阵、组合图](scripts/R/Visualization/README.md)（新增，独立真实数据 CI 验收待查）
+- [专题 01：Marker Atlas 多注释双热图、气泡矩阵、组合图](scripts/R/Visualization/README.md)（[真实 PBMC3k CI 已通过](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51359321651)）
 
 ## 目录
 - [AGENTS.md](AGENTS.md)：Codex 工作约束
@@ -34,3 +34,6 @@ R 与 Python 平等支持；优先沿用论文作者实际使用的方法，结�
 本项目的原创代码适用 MIT License。第三方代码、数据、模型及数据库须另行审查许可证和使用条件。公开仓库禁止上传患者信息、未发表科研数据、候选机制或凭据；.gitignore 仅是辅助措施，不等于隐私保护。
 
 - [逐张 Figure 复现卡](paper_cases/FIGURE_VISUALIZATION_TEMPLATE.md)
+
+## 整张论文 Figure 案例
+- [Case001：髓系细胞 Figure 2 A–L](paper_cases/Case001_Myeloid_Figure/README.md) — 一份脚本、12 张子图、整图与 source data；真实表达及人工渲染夹具 CI 待确认。

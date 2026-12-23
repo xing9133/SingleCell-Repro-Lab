@@ -1,0 +1,15 @@
+gene,marker_cluster,functional_set,trend
+P2ry12,c01,Homeostatic,FALSE
+Siglech,c01,Homeostatic,FALSE
+Lpl,c02,Lipid,FALSE
+Gpnmb,c03,Repair,FALSE
+Arg1,c03,Repair,FALSE
+Tnf,c04,Inflammation,FALSE
+S100a4,c05,Migration,TRUE
+Ccr2,c05,Migration,TRUE
+Cebpb,,Inflammation,TRUE
+Thbs1,,Migration,TRUE
+Ms4a7,c06,Macrophage,FALSE
+Isg15,c07,Interferon,FALSE
+H2-Aa,c08,Antigen presentation,FALSE
+Ccna2,c09,Proliferation,FALSE
