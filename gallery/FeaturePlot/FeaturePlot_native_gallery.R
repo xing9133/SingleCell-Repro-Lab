@@ -13,7 +13,9 @@ o <- readRDS(input)
 DefaultAssay(o) <- assay
 stopifnot("umap" %in% Reductions(o),all(genes %in% rownames(o)),length(genes)>=2)
 save <- function(p,id,w=10,h=4) {
+ message("Rendering ",id," PDF")
  ggsave(file.path(out,paste0(id,".pdf")),p,width=w,height=h)
+ message("Rendering ",id," PNG")
  ggsave(file.path(out,paste0(id,".png")),p,width=w,height=h,dpi=300)
 }
 # F01 原生连续表达图
@@ -39,8 +41,10 @@ save(ggplot(long,aes(x,y,color=positive))+geom_point(size=.35)+facet_wrap(~gene)
 # F06 Nebulosa 加权密度；不是每个细胞的表达量
 # F07 联合密度；不是共表达显著性检验
 if(requireNamespace("Nebulosa",quietly=TRUE)) {
- save(Nebulosa::plot_density(o,features=genes,reduction="umap"),"F06_density")
- save(Nebulosa::plot_density(o,features=genes[1:2],reduction="umap",joint=TRUE),"F07_joint_density",12,4)
+ plots <- Nebulosa::plot_density(o,features=genes,reduction="umap",combine=FALSE)
+ save(patchwork::wrap_plots(plots),"F06_density")
+ plots <- Nebulosa::plot_density(o,features=genes[1:2],reduction="umap",joint=TRUE,combine=FALSE)
+ save(patchwork::wrap_plots(plots),"F07_joint_density",12,4)
 } else message("F06/F07 skipped: Nebulosa unavailable")
 write.csv(long,file.path(out,"source_expression.csv"),row.names=FALSE)
 writeLines(capture.output(sessionInfo()),file.path(out,"sessionInfo.txt"))
