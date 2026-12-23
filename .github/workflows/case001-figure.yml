@@ -37,6 +37,22 @@ jobs:
           mkdir -p results/case001_fixture
           Rscript --vanilla paper_cases/Case001_Myeloid_Figure/Figure2_Analysis_and_Plot.R 2>&1 | tee results/case001_fixture/render.log
           Rscript --vanilla tests/case001/verify_outputs.R | tee results/case001_fixture/validation.log
+      - name: Inspect single-page PDF output and create preview when Poppler is available
+        shell: bash
+        run: |
+          set -euo pipefail
+          pdf=results/case001_fixture/Figure2_Combined.pdf
+          if command -v pdfinfo >/dev/null; then
+            test "$(pdfinfo "$pdf" | awk '/^Pages:/ {print $2}')" = 1
+            for p in results/case001_fixture/Panels/*.pdf; do
+              test "$(pdfinfo "$p" | awk '/^Pages:/ {print $2}')" = 1
+            done
+          else
+            echo "Poppler pdfinfo absent; page counts require local check."
+          fi
+          if command -v pdftoppm >/dev/null; then
+            pdftoppm -r 85 -png -singlefile "$pdf" results/case001_fixture/Figure2_Combined_preview
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

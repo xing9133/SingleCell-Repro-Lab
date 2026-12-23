@@ -99,9 +99,10 @@ pB <- ggplot(b, aes(x, y, colour = expression)) +
 # ===== C 各组共享 UMAP 坐标：二维细胞密度 =====
 # 各组轮廓使用相同坐标；色阶表示组内相对二维密度，不是表达量。
 pC <- ggplot(cells, aes(x,y)) +
-  geom_point(colour = "grey80", size = .2) +
-  stat_density_2d(aes(fill = after_stat(ndensity)), geom = "raster",
-                  contour = FALSE, n = 60, alpha = .75) +
+  stat_density_2d(aes(fill = after_stat(ndensity), alpha = after_stat(ndensity)),
+                  geom = "raster", contour = FALSE, n = 80) +
+  scale_alpha_continuous(range = c(0, 1), guide = "none") +
+  geom_point(colour = "grey40", size = .12, alpha = .25) +
   scale_fill_viridis_c(option = "magma", name = "Relative density") +
   facet_wrap(~group, ncol = min(6, length(group_order))) +
   coord_equal() + xy_theme + labs(title = "Group distributions")
@@ -162,7 +163,7 @@ lab <- de[de$gene %in% marker_genes & de$status != "NS", ]
 pF <- ggplot(de, aes(delta_pct, avg_log2FC, colour = status)) +
   geom_point(size = .8, alpha = .65) +
   geom_hline(yintercept = c(-min_logfc,min_logfc), linetype = 2, colour = "grey60") +
-  geom_text(data = lab, aes(label = gene), size = 2.4, check_overlap = TRUE, vjust = -.4) +
+  geom_text(data = lab, aes(label = gene), size = 2.4, check_overlap = TRUE, vjust = -.4, show.legend = FALSE) +
   scale_colour_manual(values = c(Up="#B4443D",Down="#315A94",NS="grey75")) +
   labs(title = paste(target_cluster,"vs other subsets"), x = "Detection difference (percentage points)",
        y = "log2 fold change") + base_theme
@@ -281,19 +282,30 @@ panels <- list(A=pA,B=pB,C=pC,D=pD,E=pE,F=pF,G=pG,H=pH,I=pI,J=pJ,K=pK,L=pL)
 w <- c(6,12,12,9,8,7,7,12,6,6,5,8)
 hgt <- c(5,6,4,6,6,5,5,4,4,5,8,6)
 for (i in seq_along(panels)) {
+  message("Rendering individual panel ", names(panels)[i])
   panel <- panels[[i]]
-  if (fixture) panel <- wrap_plots(panel) + plot_annotation(title="TEST FIXTURE — NOT BIOLOGICAL INFERENCE")
+  if (fixture) panel <- wrap_plots(panel) + plot_annotation(title="TEST FIXTURE - NOT BIOLOGICAL INFERENCE")
   ggsave(file.path(panel_dir,paste0("Figure2",names(panels)[i],".pdf")),panel,
          width=w[i],height=hgt[i],useDingbats=FALSE)
 }
-# 三个视觉区域：亚群全景 / 表达与功能 / 分化轨迹；调整每个区域比例即可。
-upper <- (pA + pB + plot_layout(widths=c(1,2.6))) / (pC + pD + plot_layout(widths=c(1,1)))
-middle <- (pE + (pF / pG) + plot_layout(widths=c(1.3,1))) / pH
-lower <- pI + pJ + pK + pL + plot_layout(widths=c(1,1,0.85,1.65))
-title <- if (fixture) "TEST FIXTURE — NOT A BIOLOGICAL RESULT" else "Myeloid heterogeneity and state dynamics"
-combined <- (upper / middle / lower) + plot_layout(heights=c(2,2.4,1.5)) +
-  plot_annotation(title=title,tag_levels="A")
-# 组合图按实际排列自动编号 A–L
+# 整图用一张明确的二维布局表，不叠加嵌套 plot_layout。
+# 同一字母必须形成连续矩形；行高、列宽都可以在此手动微调。
+# 12 个 Panel 在大图只出现一次，顺序固定。
+design <- "
+AABBBB
+CCCDDD
+EEEFFF
+EEEGGG
+HHHHHH
+IIJJKK
+LLLLKK
+"
+title <- if (fixture) "TEST FIXTURE - NOT A BIOLOGICAL RESULT" else "Myeloid heterogeneity and state dynamics"
+combined <- wrap_plots(panels, design = design,
+                       widths = rep(1, 6), heights = c(1.4,1.35,1.2,1.2,1.05,1.45,1.5)) +
+  plot_annotation(title = title, tag_levels = "A",
+                  theme = theme(plot.tag = element_text(face = "bold", size = 13)))
+message("Rendering combined A-L figure")
 ggsave(file.path(output_dir,"Figure2_Combined.pdf"),combined,width=22,height=26,useDingbats=FALSE)
 write.csv(cells,file.path(data_dir,"A_C_cells.csv"),row.names=FALSE)
 write.csv(long[,c("cell_id","gene","expression")],file.path(data_dir,"B_L_RNA_expression.csv"),row.names=FALSE)

@@ -49,3 +49,6 @@ saveRDS(cds, "data/case001/monocle3.rds")
 
 ## 测试边界
 独立 CI 使用 PBMC3k 真实对象计算 A/B/E/F/H；C/D 使用人为分组用于验证渲染和样本比例计算；G 测试通路表、I 测试分数、J–L 测试伪时间均为明确标注的人工夹具，**不是真实疾病分析、真实 KEGG、CytoTRACE2 或 Monocle3 运算结果**。所有测试 PDF 有醒目标记。正式模式默认不使用测试夹具。CI 将检查 12 个子图、整图及源数据一致性；人工视觉验收需下载检查 PDF。
+
+## 布局调试记录
+首次 CI 运行 51361677034 已实际生成12张独立子图，但组合图因 patchwork 嵌套布局格数不足失败。现改用单个 A–L 字符矩阵布局，便于手动调整；C 密度图改为透明背景，F 去除标签图例，测试标识改用 ASCII。修复后等待重新验收。见 [首次测试](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51361677034)。
