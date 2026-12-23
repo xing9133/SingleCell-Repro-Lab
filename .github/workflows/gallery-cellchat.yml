@@ -30,7 +30,10 @@ jobs:
       - name: Install official CellChat V2 without upgrading dependencies
         shell: bash -el {0}
         run: |
-          Rscript -e 'remotes::install_github("jinworks/CellChat", upgrade="never", dependencies=FALSE); stopifnot(packageVersion("CellChat") >= "2.0.0", packageVersion("CellChat") < "3.0.0"); library(CellChat); print(packageDescription("CellChat")$RemoteSha)'
+          curl -fL --retry 3 https://codeload.github.com/jinworks/CellChat/tar.gz/refs/tags/v2.1.2 -o /tmp/cellchat-v2.1.2.tar.gz
+          sha256sum /tmp/cellchat-v2.1.2.tar.gz
+          R CMD INSTALL /tmp/cellchat-v2.1.2.tar.gz
+          Rscript -e 'library(CellChat); stopifnot(packageVersion("CellChat") == "2.1.2")'
       - name: Infer public PBMC networks and render galleries
         shell: bash -el {0}
         run: |
