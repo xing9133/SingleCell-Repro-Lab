@@ -1,0 +1,37 @@
+name: Gallery DotPlot PBMC smoke
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gallery/DotPlot/**'
+      - '.github/workflows/gallery-dotplot.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: dotplot
+          create-args: >-
+            -c conda-forge -c bioconda
+            r-base=4.3 r-seurat=5.0.3 r-seuratobject=5.0.2
+            r-matrix=1.6_5 r-ggplot2=3.5.2 r-patchwork=1.3.0
+            bioconductor-complexheatmap r-sccustomize
+      - name: Download public PBMC3k and render
+        shell: bash -el {0}
+        run: |
+          mkdir -p data results/v5
+          curl -fL --retry 3 https://cf.10xgenomics.com/samples/cell-exp/1.1.0/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz -o data/pbmc.tar.gz
+          tar -xzf data/pbmc.tar.gz -C data
+          Rscript -e 'library(Seurat); set.seed(42); o<-CreateSeuratObject(Read10X("data/filtered_gene_bc_matrices/hg19/")); o<-NormalizeData(o); o<-FindVariableFeatures(o); o<-ScaleData(o); o<-RunPCA(o); o<-FindNeighbors(o,dims=1:10); o<-FindClusters(o,resolution=.5); o$condition<-sample(c("Artificial_A","Artificial_B"),ncol(o),replace=TRUE); saveRDS(o,"results/v5/seurat_final.rds")'
+          Rscript gallery/DotPlot/DotPlot_native_gallery.R
+          Rscript -e 'd<-read.csv("results/dotplot_gallery/source_dotplot.csv"); stopifnot(all(is.finite(d$avg.exp)),all(d$pct.exp>=0 & d$pct.exp<=100),length(unique(d$features.plot))==7); q<-read.csv("results/dotplot_gallery/source_condition.csv"); stopifnot(all(is.finite(q$avg.exp.scaled)),all(q$pct.exp>=0 & q$pct.exp<=100)); p<-list.files("results/dotplot_gallery",pattern="[.]pdf$",full.names=TRUE); stopifnot(length(p)==7,all(file.info(p)$size>1000))'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dotplot-PBMC3k-artificial-conditions
+          path: results/dotplot_gallery/
+          retention-days: 7
