@@ -1,0 +1,32 @@
+name: CellChat CSV synthetic smoke
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gallery/CellChat/**'
+      - 'tests/cellchat_gallery/run_csv_fixture.R'
+      - '.github/workflows/gallery-cellchat-csv.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: csv-gallery
+          create-args: >-
+            -c conda-forge -c bioconda
+            r-base=4.3 r-ggplot2=3.5.2 r-circlize bioconductor-complexheatmap
+      - name: Render synthetic tables and check source values
+        shell: bash -el {0}
+        run: Rscript tests/cellchat_gallery/run_csv_fixture.R
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SYNTHETIC-NOT-BIOLOGICAL-CellChat-CSV
+          path: |
+            results/cellchat_*_gallery/
+            data/cellchat_csv_fixture/
+          retention-days: 7
