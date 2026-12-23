@@ -15,3 +15,6 @@ dependencies:
   - bioconductor-singlecellexperiment=1.24
   - bioconductor-scdblfinder=1.16.0
   - bioconductor-biocparallel
+  # For recompiling the archived V4 package against installed Matrix in CI.
+  - cxx-compiler
+  - make

@@ -13,6 +13,6 @@
 
 脚本合并主要减少磁盘占用和反复读取，对算法本身峰值 RAM 的影响仍需测量。合并后及时释放重复的 counts、SCE、对象列表等临时数据；保留原始 counts 以供后续分析。
 
-目前不支持混合捕获解复用后输入，也未自动集成 Harmony、细胞类型注释或疾病组差异。首轮 CI 在 ggplot2 依赖加载时报错；本次已调整环境版本并重新触发测试，尚不宣称通过。
+目前不支持混合捕获解复用后输入，也未自动集成 Harmony、细胞类型注释或疾病组差异。首轮 CI 在 ggplot2 依赖加载时报错，第二轮已成功执行 QC、双细胞和 PCA，但旧 SeuratObject 二进制与 Matrix 1.6-5 在 Graph 类初始化不兼容。CI 在独立库中从源码重编译同版本 SeuratObject 4.1.4 并先检查 Graph；待复测。用户本地如出现相同错误，应先备份/隔离环境，再参考 [SeuratObject issue #166](https://github.com/satijalab/seurat-object/issues/166) 使用对应版本重编译，不应在科研脚本中自动安装。
 
 参考：[Seurat v4.3 PBMC 教程](https://satijalab.org/seurat/archive/v4.3/pbmc3k_tutorial)、[scDblFinder Bioconductor 3.18 vignette](https://bioconductor.org/packages/3.18/bioc/vignettes/scDblFinder/inst/doc/scDblFinder.html)。

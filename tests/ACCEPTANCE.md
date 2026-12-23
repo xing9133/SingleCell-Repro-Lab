@@ -21,3 +21,5 @@
 Stage 2.1：新增双细胞检测验收：每细胞有非缺失评分/分类，capture 统计可核对；确认后保留集与 singlet 集一致。PBMC3k 测试不验证双细胞真实标签或跨样本泛化。当前结果须查看实际 Actions；不能提前宣称通过。
 
 Stage 2.1 单脚本验收额外要求：新运行默认只产生一个最终 RDS；核对 QC 和 doublet CSV、最终对象以及汇总表一致性。首轮 CI 环境安装成功、下载成功，在 Seurat 加载时因 ggplot2 3.4.4 低于依赖要求失败；调整 ggplot2/patchwork 后复测。
+
+第二轮 [run 51347091466](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51347091466)：R 4.3.3，Seurat 4.3.0.1，SeuratObject 4.1.4，Matrix 1.6-5，scDblFinder 1.16.0。原始 2700 cells；QC 2698；预测 doublet 96，singlet 2602；PCA 完成；FindNeighbors 的 Graph S4 mMatrix superclass 报错。尚未通过 L2。按 [上游讨论](https://github.com/satijalab/seurat-object/issues/166) 在 CI 独立库重编译 SeuratObject 4.1.4 并检查 Graph 后复测。
