@@ -7,14 +7,8 @@ sha256sum data/pbmc3k.tar.gz > results/v4/pbmc3k_sha256.txt
 tar -xzf data/pbmc3k.tar.gz -C data/pbmc3k
 cp scripts/R/Seurat_V4/samples.example.csv data/samples.csv
 
-Rscript --vanilla scripts/R/Seurat_V4/00_Check_Environment.R
-Rscript --vanilla scripts/R/Seurat_V4/01_Import.R
-Rscript --vanilla scripts/R/Seurat_V4/02_QC.R
-Rscript --vanilla scripts/R/Seurat_V4/03_Doublet_Detect.R
-# CI 仅针对公共样例预先授权默认模型判定，正式科研脚本仍需人工确认。
-sed 's/^confirm_remove <- FALSE$/confirm_remove <- TRUE/' scripts/R/Seurat_V4/04_Doublet_Filter.R > data/ci_filter.R
-grep -q '^confirm_remove <- TRUE$' data/ci_filter.R
-Rscript --vanilla data/ci_filter.R
-Rscript --vanilla scripts/R/Seurat_V4/05_Clustering.R
-Rscript --vanilla scripts/R/Seurat_V4/06_Markers.R
+# CI 对公开样例预先授权去除预测 doublet；正式脚本仍默认人工确认。
+sed 's/^confirm_remove <- FALSE$/confirm_remove <- TRUE/' scripts/R/Seurat_V4/Seurat_V4_Basic_Workflow.R > data/ci_workflow.R
+grep -q '^confirm_remove <- TRUE$' data/ci_workflow.R
+Rscript --vanilla data/ci_workflow.R
 Rscript --vanilla tests/seurat_v4/verify_outputs.R
