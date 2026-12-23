@@ -42,8 +42,10 @@ save(ggplot(long,aes(x,y,color=positive))+geom_point(size=.35)+facet_wrap(~gene)
 # F07 联合密度；不是共表达显著性检验
 if(requireNamespace("Nebulosa",quietly=TRUE)) {
  plots <- Nebulosa::plot_density(o,features=genes,reduction="umap",combine=FALSE)
+ plots <- lapply(plots, function(p) p + ggplot2::labs(colour="Density", color="Density"))
  save(patchwork::wrap_plots(plots),"F06_density")
  plots <- Nebulosa::plot_density(o,features=genes[1:2],reduction="umap",joint=TRUE,combine=FALSE)
+ plots <- lapply(plots, function(p) p + ggplot2::labs(colour="Density", color="Density"))
  save(patchwork::wrap_plots(plots),"F07_joint_density",12,4)
 } else message("F06/F07 skipped: Nebulosa unavailable")
 write.csv(long,file.path(out,"source_expression.csv"),row.names=FALSE)
