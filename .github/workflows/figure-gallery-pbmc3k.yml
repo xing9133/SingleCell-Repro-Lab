@@ -1,0 +1,44 @@
+name: Figure gallery public PBMC3k
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/R/Visualization/**'
+      - 'environments/Visualization/**'
+      - 'tests/visualization/**'
+      - 'scripts/R/Seurat_V5/**'
+      - 'tests/seurat_v5/run_pbmc3k.sh'
+      - '.github/workflows/figure-gallery-pbmc3k.yml'
+permissions:
+  contents: read
+jobs:
+  figure-gallery:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environments/Visualization/environment.yml
+          cache-environment: true
+          init-shell: bash
+      - name: Generate real PBMC3k source data and figure gallery
+        shell: bash -el {0}
+        run: |
+          set -euo pipefail
+          bash tests/seurat_v5/run_pbmc3k.sh
+          mkdir -p results/visualization
+          Rscript --vanilla scripts/R/Visualization/Marker_Atlas_Figure.R 2>&1 | tee results/visualization/render.log
+          Rscript --vanilla tests/visualization/verify_outputs.R | tee results/visualization/validation.log
+          micromamba list --explicit > results/visualization/environment-explicit.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: figure-gallery-pbmc3k
+          path: results/visualization/
+          retention-days: 7
+          if-no-files-found: warn
