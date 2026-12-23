@@ -18,6 +18,12 @@
 
 - [专题 01：Marker Atlas 多注释双热图、气泡矩阵、组合图](scripts/R/Visualization/README.md)（[真实 PBMC3k CI 已通过](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51359321651)）
 
+## Stage 3：成熟绘图风格库
+
+- [绘图风格总目录](gallery/README.md)：用可靠公开来源与实际预览替代盲式整图复现。
+- [UMAP 六种布局](gallery/UMAP/README.md)：已有 2,602 个 PBMC3k 细胞坐标实跑，分组标签为人工演示；六种图已人工查看。
+- [CellChat 官方原生图入口](gallery/CellChat/README.md)：六类图的原生 API 草案，待 R 环境实跑。
+
 ## 目录
 - [AGENTS.md](AGENTS.md)：Codex 工作约束
 - [CODING_STANDARD.md](CODING_STANDARD.md)：R/Python 科研脚本规范

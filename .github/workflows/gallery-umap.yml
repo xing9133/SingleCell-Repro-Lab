@@ -1,0 +1,20 @@
+name: Gallery UMAP smoke test
+on:
+  push:
+    paths:
+      - 'gallery/UMAP/**'
+      - 'tests/test_umap_gallery.py'
+      - '.github/workflows/gallery-umap.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r gallery/UMAP/requirements.txt pypdf
+      - run: python tests/test_umap_gallery.py
