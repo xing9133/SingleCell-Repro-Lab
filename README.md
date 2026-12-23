@@ -40,4 +40,4 @@ R 与 Python 平等支持；优先沿用论文作者实际使用的方法，结�
 
 - [Case002：CellChat Figure 5 A–F 定向通讯](paper_cases/Case002_CellChat_Figure/README.md) — 已添加源码与人工通讯渲染 CI，结果待验收；正式 RDS 及疾病数据迁移待验证。
 
-Case001 视觉 V2：正在独立重新验收参考图布局、核密度、群色、纵向 E/K，旧版的渲染通过不代表新版视觉通过。
+Case001 视觉 V2：[渲染验收通过](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51367044383)；已人工查看整图，结构更接近参考，仍有差异，见 [视觉验收记录](paper_cases/Case001_VISUAL_REVIEW.md)。
