@@ -1,0 +1,45 @@
+name: Seurat V5 public PBMC3k
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/R/Seurat_V5/**'
+      - 'environments/Seurat_V5/**'
+      - 'tests/seurat_v5/**'
+      - '.github/workflows/seurat-v5-pbmc3k.yml'
+permissions:
+  contents: read
+jobs:
+  public-data:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environments/Seurat_V5/environment.yml
+          cache-environment: true
+          init-shell: bash
+      - name: Record resolved packages and run real dataset
+        shell: bash -el {0}
+        run: |
+          set -euo pipefail
+          mkdir -p results/v5
+          micromamba list --explicit > results/v5/environment-explicit.txt
+          bash tests/seurat_v5/run_pbmc3k.sh 2>&1 | tee results/v5/run.log
+      - name: Upload public test evidence (not raw objects)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seurat-v5-pbmc3k-evidence
+          path: |
+            results/v5/*.csv
+            results/v5/*.pdf
+            results/v5/*.txt
+            results/v5/*.log
+          retention-days: 7
+          if-no-files-found: warn

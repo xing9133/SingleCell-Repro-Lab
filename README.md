@@ -11,13 +11,13 @@
 4. 检查输出、保存中间对象及实际环境版本。不要因结果不符合假说而调参。
 5. 每个论文案例以 Figure/Panel 为单位记录输入、分析方法、输出和差异。
 
-当前状态：**Stage 2.1 Seurat V4 初版**：合并为一个分章节基础流程，包含独立的双细胞检测及人工过滤章节，默认仅一个最终 RDS。已配置公开 PBMC3k CI，尚未声明真实运行验收通过；请核对 Actions 结果。
+当前状态：**Stage 2.1 V4 PBMC3k L2 自动验收已通过；Stage 2.2 V5 初版及独立测试已建立，待实跑。** 两版均为一份带中文章节的主脚本，默认仅一个最终 RDS。
 
 ## 目录
 - [AGENTS.md](AGENTS.md)：Codex 工作约束
 - [CODING_STANDARD.md](CODING_STANDARD.md)：R/Python 科研脚本规范
 - [references/](references/REPOSITORY_INDEX.md)：原始论文与工具候选参考
-- [scripts/](scripts/README.md)：正式脚本；[Seurat V4 初版](scripts/R/Seurat_V4/README.md)
+- [scripts/](scripts/README.md)：正式脚本；[Seurat V4](scripts/R/Seurat_V4/README.md)、[Seurat V5](scripts/R/Seurat_V5/README.md)
 - [paper_cases/](paper_cases/CASE_TEMPLATE.md)：逐图复现记录模板
 - [environments/](environments/README.md)：多版本环境策略
 - [tests/](tests/ACCEPTANCE.md)：真实数据验收规范
