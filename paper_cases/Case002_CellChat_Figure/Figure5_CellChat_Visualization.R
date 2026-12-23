@@ -6,6 +6,7 @@ library(patchwork)
 library(circlize)
 library(gridGraphics)
 library(grid)
+library(ComplexHeatmap)
 
 # ===== 0. 参数及输入 =====
 input_dir <- Sys.getenv("CASE002_INPUT", "data/case002")
@@ -143,11 +144,14 @@ heat$relative <- heat$strength/den[match(heat$pathway,rownames(out))]
 heat$group <- factor(heat$group,levels=subtype_order)
 heat$pathway <- factor(heat$pathway,levels=rev(chosen_pathways))
 heat$direction <- factor(heat$direction,levels=c("Outgoing","Incoming"))
-pC <- ggplot(heat,aes(group,pathway,fill=relative)) +
-  geom_tile(colour="grey80",linewidth=.25) + facet_grid(~direction) +
-  scale_fill_gradientn(colours=c("white","#B4D9D0","#0B6457"),limits=c(0,1),name="Relative strength") +
-  labs(title="Pathway-level sending and receiving",x=NULL,y=NULL) + theme_common +
-  theme(axis.text.x=element_text(angle=90,hjust=1,vjust=.5))
+# V3: 复用通路图库 P04 的共享归一化和成熟注释热图布局。
+heat_color <- circlize::colorRamp2(c(0,.5,1),c("white","#B4D9D0","#0B6457"))
+hm <- function(m,ttl) ComplexHeatmap::Heatmap(sweep(as.matrix(m),1,den,"/"),
+ name=ttl,col=heat_color,cluster_rows=FALSE,cluster_columns=FALSE,
+ top_annotation=ComplexHeatmap::HeatmapAnnotation(Cell=subtype_order,col=list(Cell=pal),show_legend=FALSE),
+ column_names_gp=grid::gpar(fontsize=8),row_names_gp=grid::gpar(fontsize=9))
+pC <- wrap_elements(full=grid::grid.grabExpr(ComplexHeatmap::draw(hm(out,"Outgoing")+hm(inc,"Incoming"),
+ merge_legends=TRUE),width=13,height=6))
 write.csv(heat,file.path(source_dir,"C_pathway_strength.csv"),row.names=FALSE)
 
 # ===== D. 焦点亚群发送/接收 LR 贡献度 =====
@@ -211,9 +215,9 @@ write.csv(chord_data,file.path(source_dir,"E_chord_edges.csv"),row.names=FALSE)
 # ===== F. 同一焦点亚群的固定发送/固定接收气泡图 =====
 # 使用同一个概率色阶。过滤后的缺失组合显示空白，不伪造零或未显著数值。
 sending <- foc[foc$source==focal & foc$interaction_name %in% chosen_pairs,]
-sending$partner <- as.character(sending$target);sending$direction <- paste(focal,"-> partner")
+sending$partner <- as.character(sending$target);sending$direction <- rep(paste(focal,"-> partner"),nrow(sending))
 receiving <- foc[foc$target==focal & foc$interaction_name %in% chosen_pairs,]
-receiving$partner <- as.character(receiving$source);receiving$direction <- paste("partner ->",focal)
+receiving$partner <- as.character(receiving$source);receiving$direction <- rep(paste("partner ->",focal),nrow(receiving))
 dots <- rbind(sending,receiving)
 dots$partner <- factor(dots$partner,levels=rev(subtype_order))
 dots$interaction_name <- factor(dots$interaction_name,levels=chosen_pairs)
@@ -249,6 +253,7 @@ title <- if (fixture) "TEST FIXTURE - NOT BIOLOGICAL RESULTS" else "Focal cellul
 combined <- wrap_plots(panels,design=design,widths=rep(1,4),heights=c(1.15,1.2,1.4,1,1))+
   plot_annotation(title=title,tag_levels="A")
 ggsave(file.path(output_dir,"Figure5_Combined.pdf"),combined,width=20,height=23,useDingbats=FALSE)
+ggsave(file.path(output_dir,"Figure5_Combined.png"),combined,width=20,height=23,dpi=180)
 write.csv(data.frame(focal,threshold,fixture,input_mode,chord_focal_only,max_pairs_per_pathway),
           file.path(output_dir,"parameters.csv"),row.names=FALSE)
 writeLines(capture.output(sessionInfo()),file.path(output_dir,"sessionInfo.txt"))
