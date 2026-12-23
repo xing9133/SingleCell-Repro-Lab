@@ -39,3 +39,5 @@ R 与 Python 平等支持；优先沿用论文作者实际使用的方法，结�
 - [Case001：髓系细胞 Figure 2 A–L](paper_cases/Case001_Myeloid_Figure/README.md) — 一份脚本、12 张子图、整图与 source data；[真实 PBMC3k 表达 + 明确人工渲染夹具 CI 已通过](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51362677896)。参见 [验收记录](paper_cases/Case001_VALIDATION.md)。
 
 - [Case002：CellChat Figure 5 A–F 定向通讯](paper_cases/Case002_CellChat_Figure/README.md) — 已添加源码与人工通讯渲染 CI，结果待验收；正式 RDS 及疾病数据迁移待验证。
+
+Case001 视觉 V2：正在独立重新验收参考图布局、核密度、群色、纵向 E/K，旧版的渲染通过不代表新版视觉通过。
