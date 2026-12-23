@@ -6,7 +6,7 @@
 | 2.1 | Seurat V4 基础单脚本（含双细胞去除） | PBMC3k L2 通过 |
 | 2.2 | Seurat V5 基础单脚本（含双细胞去除） | PBMC3k L2 通过 |
 | 2.3 | 复杂可视化专题库：双热图、定制气泡图、组合多面板 | 公开 PBMC3k CI 通过 |
-| 2.4 | 专题：CellChat、pySCENIC、Monocle2 等复杂 Figure | 待按实际论文选图 |
+| 2.4 | 专题：CellChat、pySCENIC、Monocle2 等复杂 Figure | Case002 CellChat A–F 已实现初版，人工通讯渲染 CI 待验收；其他专题待按实际论文选图 |
 | 3 | 已发表论文逐 Panel 源码追踪、真实数据图形复现 | Case001 A–L + 单页整图渲染 CI 通过；真实疾病及专项分析迁移待验收 |
 | 4 | 新疾病迁移：使用已有分析对象与源数据绘图 | 待实际案例 |
 

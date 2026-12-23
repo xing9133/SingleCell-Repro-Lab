@@ -1,0 +1,55 @@
+name: Case002 CellChat six-panel visualization
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'paper_cases/Case002_CellChat_Figure/**'
+      - 'tests/case002/**'
+      - 'environments/Case002/**'
+      - '.github/workflows/case002-cellchat.yml'
+permissions:
+  contents: read
+jobs:
+  render-fixture:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      CASE002_INPUT: data/case002_fixture
+      CASE002_OUTPUT: results/case002_fixture
+      CASE002_MODE: csv
+      CASE002_FOCAL: fixture_c1
+      CASE002_FIXTURE: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environments/Case002/environment.yml
+          cache-environment: true
+          init-shell: bash
+      - name: Render clearly marked synthetic communications and verify source data
+        shell: bash -el {0}
+        run: |
+          set -euo pipefail
+          Rscript --vanilla tests/case002/prepare_fixture.R
+          mkdir -p results/case002_fixture
+          Rscript --vanilla paper_cases/Case002_CellChat_Figure/Figure5_CellChat_Visualization.R 2>&1 | tee results/case002_fixture/render.log
+          Rscript --vanilla tests/case002/verify_outputs.R | tee results/case002_fixture/validation.log
+      - name: Check PDF pages and create preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          if command -v pdfinfo >/dev/null; then
+            for p in results/case002_fixture/Figure5_Combined.pdf results/case002_fixture/Panels/*.pdf; do
+              test "$(pdfinfo "$p" | awk '/^Pages:/ {print $2}')" = 1
+            done
+          fi
+          if command -v pdftoppm >/dev/null; then
+            pdftoppm -r 85 -png -singlefile results/case002_fixture/Figure5_Combined.pdf results/case002_fixture/Figure5_Combined_preview
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: case002-TEST-FIXTURE-not-biological-results
+          path: results/case002_fixture/
+          retention-days: 7
+          if-no-files-found: warn
