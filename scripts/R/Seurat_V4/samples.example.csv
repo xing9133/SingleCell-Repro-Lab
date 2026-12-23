@@ -1,0 +1,2 @@
+capture_id,sample_id,condition,matrix_dir
+capture1,donor1,Control,data/pbmc3k/filtered_gene_bc_matrices/hg19

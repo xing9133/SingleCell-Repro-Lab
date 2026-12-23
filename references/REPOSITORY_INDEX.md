@@ -19,3 +19,7 @@
 
 ## 入库规则
 候选 → 源码与许可核对 → 固定 commit/数据 accession/版本 → 小规模执行 → 真实数据验证 → 论文对照。记录失败与限制；不得将 README 可读视为可复现。选首个论文案例前检查数据下载体积、依赖及原图面板的实际数据可用性。
+
+## Stage 2.1 基础方法参考
+- [Seurat v4.3 PBMC3k 教程](https://satijalab.org/seurat/archive/v4.3/pbmc3k_tutorial)
+- [scDblFinder Bioconductor 3.18 vignette](https://bioconductor.org/packages/3.18/bioc/vignettes/scDblFinder/inst/doc/scDblFinder.html)：按 capture 分批检测及预计比例；独立检测与人工决定过滤。
