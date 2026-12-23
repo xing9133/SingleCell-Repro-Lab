@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'gallery/CellChat/**'
+      - 'tests/cellchat_gallery/**'
       - '.github/workflows/gallery-cellchat.yml'
       - 'paper_cases/Case002_CellChat_Figure/**'
 permissions:
