@@ -1,0 +1,59 @@
+# R / RStudio / renv local libraries
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+renv/library/
+renv/staging/
+renv/cache/
+# Keep renv.lock and project activation files
+
+# Python / Jupyter / local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.conda/
+# Keep environment.yml, requirements and lock files
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local data and generated outputs (approved public fixtures belong in test_data/)
+data/
+raw_data/
+private/
+local/
+results/
+outputs/
+checkpoints/
+logs/
+artifacts/
+*.rds
+*.RDS
+*.h5ad
+*.loom
+*.h5
+*.hdf5
+*.mtx
+*.fastq
+*.fastq.gz
+*.bam
+*.cram
+*.bai
+
+# Credentials and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.*
+config.local.*
