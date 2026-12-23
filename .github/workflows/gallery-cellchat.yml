@@ -22,7 +22,15 @@ jobs:
             -c conda-forge -c bioconda
             r-base=4.3 r-seurat=5.0.3 r-seuratobject=5.0.2
             r-matrix=1.6_5 r-ggplot2=3.5.2 r-patchwork=1.3.0
-            bioconductor-complexheatmap r-circlize r-cellchat r-gridgraphics
+            bioconductor-complexheatmap r-circlize r-gridgraphics
+            r-remotes r-nmf r-ggalluvial r-sna r-ggnetwork r-ggpubr
+            bioconductor-biocneighbors bioconductor-biocgenerics r-collapse
+            r-rcppeigen r-plotly r-shiny r-bslib r-svglite r-reshape2
+            cxx-compiler make
+      - name: Install official CellChat V2 without upgrading dependencies
+        shell: bash -el {0}
+        run: |
+          Rscript -e 'remotes::install_github("jinworks/CellChat", upgrade="never", dependencies=FALSE); stopifnot(packageVersion("CellChat") >= "2.0.0", packageVersion("CellChat") < "3.0.0"); library(CellChat); print(packageDescription("CellChat")$RemoteSha)'
       - name: Infer public PBMC networks and render galleries
         shell: bash -el {0}
         run: |
