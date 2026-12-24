@@ -9,7 +9,7 @@ from scipy.spatial.distance import jensenshannon
 
 script = Path(__file__).with_name("scenic_gallery.py")
 if not script.exists():
-    script = Path(__file__).resolve().parents[1] / "gallery/pySCENIC/scenic_gallery.py"
+    script = Path(__file__).resolve().parents[2] / "gallery/pySCENIC/scenic_gallery.py"
 with tempfile.TemporaryDirectory() as tmp:
     p = Path(tmp)
     rng = np.random.default_rng(24)
