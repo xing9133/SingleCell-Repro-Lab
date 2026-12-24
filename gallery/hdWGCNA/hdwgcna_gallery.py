@@ -202,10 +202,12 @@ def main():
                 ax.plot([a[0],b[0]],[a[1],b[1]],color="#64748b",lw=.4+2*r.TOM,alpha=.25+.5*r.TOM,zorder=1)
             for gene,(x,y) in pos.items():
                 ax.scatter(x,y,s=65,c=colors[mod],edgecolor="#444444",linewidth=.5,zorder=2)
-                ax.text(x*1.18,y*1.18,gene,ha="center",va="center",fontsize=8)
-            ax.set(title=f"{mod} | {len(ee)} edges",aspect="equal",xlim=(-1.5,1.5),ylim=(-1.5,1.5)); ax.axis("off")
+                ax.text(x*1.14,y*1.14,gene,
+                        ha="left" if x>.25 else ("right" if x<-.25 else "center"),
+                        va="bottom" if y>.25 else ("top" if y<-.25 else "center"),fontsize=8)
+            ax.set(title=f"{mod} | {len(ee)} edges",aspect="equal",xlim=(-1.65,1.65),ylim=(-1.5,1.5)); ax.axis("off")
         for ax in list(axes.flat)[len(mods):]: ax.set_visible(False)
-        fig.suptitle(f"Within-module TOM links ≥ {args.tom_min:g}; no causal direction",fontsize=10)
+        fig.suptitle(f"Within-module TOM ≥ {args.tom_min:g} | edge width/opacity: TOM",fontsize=10)
         save(fig,out,"W07_TOM_hub_network",args.label)
     else:
         print("SKIP W07: no TOM edges")
