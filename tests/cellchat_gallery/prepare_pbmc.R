@@ -12,11 +12,11 @@ m$group <- paste0("Cluster_",m$seurat_clusters)
 m$condition <- ave(seq_len(nrow(m)),m$group,FUN=function(i) sample(rep(1:2,length.out=length(i))))
 x <- GetAssayData(o,assay="RNA",layer="data")
 infer <- function(cells,labels) {
- meta <- data.frame(group=labels,row.names=cells)
+ meta <- data.frame(group=labels,samples="PBMC3k_single_donor",row.names=cells)
  z <- createCellChat(object=x[,cells,drop=FALSE],meta=meta,group.by="group")
  z@DB <- CellChatDB.human
  z <- subsetData(z)
- z <- identifyOverExpressedGenes(z)
+ z <- identifyOverExpressedGenes(z,do.fast=FALSE) # 标准 Wilcoxon；不依赖 presto
  z <- identifyOverExpressedInteractions(z)
  z <- computeCommunProb(z,type="triMean",nboot=100,seed.use=42)
  z <- filterCommunication(z,min.cells=10)
