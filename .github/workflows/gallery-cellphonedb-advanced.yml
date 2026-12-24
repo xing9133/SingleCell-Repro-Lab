@@ -1,0 +1,102 @@
+name: CellPhoneDB advanced dot styles and chord
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gallery/CellPhoneDB/cpdb_dot_styles.py'
+      - 'gallery/CellPhoneDB/cpdb_chord.R'
+      - 'tests/cellphonedb_gallery/test_dot_styles.py'
+      - 'tests/cellphonedb_gallery/export_public_v5.R'
+      - '.github/workflows/gallery-cellphonedb-advanced.yml'
+permissions:
+  contents: read
+jobs:
+  legacy_and_chord:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.4.3'
+          use-public-rspm: true
+      - name: Install plotting dependencies
+        run: |
+          python -m pip install numpy==2.3.5 pandas==2.2.3 matplotlib==3.10.8
+          Rscript -e 'install.packages("circlize",repos="https://cloud.r-project.org"); stopifnot(requireNamespace("circlize",quietly=TRUE))'
+      - name: Download fixed real statistical demonstration output
+        run: |
+          mkdir -p data results
+          for file in means.txt pvalues.txt; do
+            curl -fL --retry 3 "https://raw.githubusercontent.com/zktuong/ktplotspy/fa19d6016bcba7799d9aceaf8fb329aff1af6421/data/out/$file" -o "data/$file"
+          done
+      - name: Plot five advanced styles and test source values
+        run: |
+          python gallery/CellPhoneDB/cpdb_dot_styles.py --means data/means.txt --evidence data/pvalues.txt --mode statistical --out results/dot --label 'Public kidney immune demo'
+          python tests/cellphonedb_gallery/test_dot_styles.py data/means.txt data/pvalues.txt results/dot
+          test "$(find results/dot -name 'D*.pdf' | wc -l)" -eq 5
+          python gallery/CellPhoneDB/cellphonedb_gallery.py --means data/means.txt --pvalues data/pvalues.txt --out results/base --label 'Public kidney immune demo'
+      - name: Draw two native circlize chord diagrams
+        run: |
+          Rscript gallery/CellPhoneDB/cpdb_chord.R results/base/pair_summary.csv results/dot/dot_source.csv results/chord
+          test "$(find results/chord -name 'H*.pdf' | wc -l)" -eq 2
+          python - <<'PY'
+          import pandas as pd
+          p=pd.read_csv("results/base/pair_summary.csv").set_index("cell_pair")
+          a=pd.read_csv("results/chord/H01_count_chord_source.csv")
+          for r in a.itertuples():
+              assert r.value==p.loc[r._1[3:]+"|"+r.to[3:],"n_significant"]
+          s=pd.read_csv("results/dot/dot_source.csv")
+          b=pd.read_csv("results/chord/H02_interaction_mean_chord_source.csv")
+          for r in b.itertuples():
+              x=s[(s.interaction_id==r.interaction_id)&(s.cell_pair==r._1[3:]+"|"+r.to[3:])]
+              assert len(x)==1 and x.qualifies.iloc[0] and abs(x["mean"].iloc[0]-r.value)<1e-8
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CPDB-advanced-kidney-dot-and-chord
+          path: |
+            results/dot/D*.pdf
+            results/dot/D*.png
+            results/dot/dot_manifest.json
+            results/chord/H*.pdf
+            results/chord/H*.png
+            results/chord/R_sessionInfo.txt
+          retention-days: 7
+  public_v5:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.4.3'
+      - name: Install plotting dependencies
+        run: python -m pip install numpy==2.3.5 pandas==2.2.3 matplotlib==3.10.8
+      - name: Extract public native v5 outputs from fixed ktplots demo
+        run: |
+          mkdir -p data results
+          curl -fL --retry 3 https://raw.githubusercontent.com/zktuong/ktplots/9980daa6495769e6e685b16f15a89a82b7eaddd4/data/cpdb_output_v5.RData -o data/cpdb_output_v5.RData
+          Rscript tests/cellphonedb_gallery/export_public_v5.R data/cpdb_output_v5.RData data
+      - name: Plot V5 DEG and score without confusing relevance with P
+        run: |
+          python gallery/CellPhoneDB/cpdb_dot_styles.py --means data/means_v5.tsv --evidence data/relevant_interactions_v5.tsv --mode deg --score data/interaction_scores_v5.tsv --out results/v5 --label 'Public ktplots V5 DEG example'
+          python tests/cellphonedb_gallery/test_dot_styles.py data/means_v5.tsv data/relevant_interactions_v5.tsv results/v5 data/interaction_scores_v5.tsv
+          test -s results/v5/D06_classification_facets.pdf
+          test -s results/v5/D07_v5_score.pdf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CPDB-v5-ktplots-DEG-score
+          path: |
+            results/v5/D*.pdf
+            results/v5/D*.png
+            results/v5/dot_manifest.json
+          retention-days: 7
