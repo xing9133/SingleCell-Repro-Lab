@@ -44,9 +44,16 @@ if not set(ev.index)<=set(means.index):
 means=means.loc[ev.index]
 if not means.interacting_pair.equals(ev.interacting_pair):
     raise ValueError("Interaction ID / name mismatch")
-allpairs=[c for c in means.columns if len(c.split(a.separator))==2]
-if not allpairs or set(allpairs)!={c for c in ev.columns if len(c.split(a.separator))==2}:
-    raise ValueError("Cell-pair columns must match")
+mean_pairs=[c for c in means.columns if len(c.split(a.separator))==2]
+evidence_pairs=[c for c in ev.columns if len(c.split(a.separator))==2]
+if not mean_pairs or not evidence_pairs:
+    raise ValueError("No cell-pair columns found; check separator")
+if a.mode=="statistical" and set(mean_pairs)!=set(evidence_pairs):
+    raise ValueError("Statistical cell-pair columns must match")
+if a.mode=="deg" and not set(evidence_pairs)<=set(mean_pairs):
+    raise ValueError("DEG evidence has unmatched cell-pair columns: "+str(sorted(set(evidence_pairs)-set(mean_pairs))))
+# DEG output can omit cell pairs or IDs; never treat omitted entries as zero.
+allpairs=[c for c in mean_pairs if c in evidence_pairs]
 m=means[allpairs].apply(pd.to_numeric,errors="raise")
 e=ev[allpairs].apply(pd.to_numeric,errors="raise")
 if np.isinf(m).any().any() or np.isinf(e).any().any() or (m<0).any().any() or ((e<0)|(e>1)).any().any():
@@ -255,6 +262,7 @@ else:print("SKIP D07: no native interaction_scores file")
 
 manifest={"mode":a.mode,"label":a.label,"alpha":a.alpha if isstat else None,
           "p_floor_display_only":a.p_floor if isstat else None,"rule":rule,"pairs":pairs,"ids":ids,
+          "mean_pairs_without_evidence":sorted(set(mean_pairs)-set(evidence_pairs)),
           "means_sha256":hashlib.sha256(Path(a.means).read_bytes()).hexdigest(),
           "evidence_sha256":hashlib.sha256(Path(a.evidence).read_bytes()).hexdigest(),
           "score_sha256":hashlib.sha256(Path(a.score).read_bytes()).hexdigest() if a.score else None,
