@@ -82,6 +82,7 @@ pA <- ggplot(roles,aes(outgoing,incoming,colour=group)) +
   geom_point(aes(size=n_edges),alpha=.85) + geom_text(aes(label=group),vjust=-.8,size=3,
                                                     check_overlap=TRUE,show.legend=FALSE) +
   scale_colour_manual(values=pal,guide="none") + scale_size_area(max_size=8,name="Edge count") +
+  scale_x_continuous(expand=expansion(mult=.12)) + scale_y_continuous(expand=expansion(mult=.15)) +
   labs(title="Global intercellular signaling",x="Outgoing strength",y="Incoming strength") +
   theme_common
 write.csv(roles,file.path(source_dir,"A_roles.csv"),row.names=FALSE)
@@ -148,10 +149,13 @@ heat$direction <- factor(heat$direction,levels=c("Outgoing","Incoming"))
 heat_color <- circlize::colorRamp2(c(0,.5,1),c("white","#B4D9D0","#0B6457"))
 hm <- function(m,ttl) ComplexHeatmap::Heatmap(sweep(as.matrix(m),1,den,"/"),
  name=ttl,col=heat_color,cluster_rows=FALSE,cluster_columns=FALSE,
+ column_title=paste(ttl,"interaction strength"),column_title_gp=grid::gpar(fontsize=11,fontface="bold"),
+ show_row_names=ttl=="Outgoing",row_names_side="left",rect_gp=grid::gpar(col="#DFE3E3",lwd=.4),
  top_annotation=ComplexHeatmap::HeatmapAnnotation(Cell=subtype_order,col=list(Cell=pal),show_legend=FALSE),
  column_names_gp=grid::gpar(fontsize=8),row_names_gp=grid::gpar(fontsize=9))
-pC <- wrap_elements(full=grid::grid.grabExpr(ComplexHeatmap::draw(hm(out,"Outgoing")+hm(inc,"Incoming"),
- merge_legends=TRUE),width=13,height=6))
+pC <- wrap_elements(panel=grid::grid.grabExpr(ComplexHeatmap::draw(hm(out,"Outgoing")+hm(inc,"Incoming"),
+ merge_legends=TRUE),width=13,height=6),clip=FALSE) +
+ theme(plot.margin=margin(10,8,6,8))
 write.csv(heat,file.path(source_dir,"C_pathway_strength.csv"),row.names=FALSE)
 
 # ===== D. 焦点亚群发送/接收 LR 贡献度 =====
@@ -173,7 +177,7 @@ display <- contribution[contribution$rank<=max_pairs_per_pathway,]
 display$interaction_name <- factor(display$interaction_name,levels=unique(as.character(display$interaction_name)))
 pD <- ggplot(display,aes(interaction_name,relative,fill=pathway_name)) +
   geom_col(width=.8) + facet_grid(direction~pathway_name,scales="free_x",space="free_x") +
-  scale_fill_viridis_d(guide="none",option="C") +
+  scale_fill_manual(values=setNames(hcl.colors(length(chosen_pathways),"Dark 3"),chosen_pathways),guide="none") +
   labs(title=paste(focal,"ligand-receptor contribution"),x="Ligand-receptor pairs",y="Fraction of focal pathway") +
   theme_common + theme(axis.text.x=element_text(angle=65,hjust=1,size=7),strip.text=element_text(size=8))
 write.csv(contribution,file.path(source_dir,"D_all_contributions.csv"),row.names=FALSE)
@@ -233,7 +237,7 @@ write.csv(dots,file.path(source_dir,"F_directional_bubbles.csv"),row.names=FALSE
 # ===== 7. 保存所有 PDF 及组合图 =====
 # B/E 是子组合；先转成单个矢量 grob，再作为整图面板，避免嵌套 layout 冲突。
 panels <- list(A=pA,B=wrap_elements(full=patchworkGrob(pB)),C=pC,D=pD,
-               E=wrap_elements(full=patchworkGrob(pE)),F=pF)
+               E=wrap_elements(panel=patchworkGrob(pE),clip=FALSE)+theme(plot.margin=margin(10,8,6,8)),F=pF)
 widths <- c(6,15,13,17,12,10); heights <- c(5,5,6,7,8,8)
 for (i in seq_along(panels)) {
   message("Rendering ",names(panels)[i])
@@ -251,7 +255,7 @@ EEFF
 "
 title <- if (fixture) "TEST FIXTURE - NOT BIOLOGICAL RESULTS" else "Focal cellular communication atlas"
 combined <- wrap_plots(panels,design=design,widths=rep(1,4),heights=c(1.15,1.2,1.4,1,1))+
-  plot_annotation(title=title,tag_levels="A")
+  plot_annotation(title=title,tag_levels="A",theme=theme(plot.tag=element_text(face="bold",size=14)))
 ggsave(file.path(output_dir,"Figure5_Combined.pdf"),combined,width=20,height=23,useDingbats=FALSE)
 ggsave(file.path(output_dir,"Figure5_Combined.png"),combined,width=20,height=23,dpi=180)
 write.csv(data.frame(focal,threshold,fixture,input_mode,chord_focal_only,max_pairs_per_pathway),
