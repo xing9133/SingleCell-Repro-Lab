@@ -9,7 +9,7 @@
 - [细胞比例与组成 7 种布局](Composition/README.md)：真实 Haber 2017 小鼠 10 个样本计数表、等效 metadata 及计算检查已通过（[CI 证据](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51506969653)）；视觉精修复测通过。
 - [功能富集 7 种布局](Enrichment/README.md)：fgsea 官方 GSE14308 真实排名与 Reactome 基因集的 ORA/GSEA 结果执行与数值检查通过（[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51508774240)）；视觉精修复测已通过（[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51509028549)）。该测试不是单细胞表达数据，也未验证全部 GO/KEGG 与 gseaResult 对象版本。
 - [拟时序与分化潜能 7 种布局](Trajectory/README.md)：真实 Paul15 数据的 Scanpy DPT/PAGA 与独立的 CytoTRACE2 官方小鼠胰腺评分表通过输出及数值检查（[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51509989113)）。Monocle2/3 原生对象适配、Seurat RDS 和表型分组模式尚未实测；图边过滤和 GAM 视觉修订复测已通过（[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51510457484)），GAM 为无约束描述性平滑，低值区可能有轻微负拟合值，默认仍使用真实分箱中位数。
-- [SCENIC/pySCENIC 七类图形](pySCENIC/README.md)：人工 CSV 7 图、RSS/均值/样本聚合/相关检查通过；[公开真实 AUC 与 loom 格式 CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51513254814) 已启动，真实目标边和疾病样本比较仍未验收。
+- [SCENIC/pySCENIC 七类图形](pySCENIC/README.md)：人工 CSV 7 图、RSS/均值/样本聚合/相关检查通过；[公开真实 AUC 与 loom 格式 CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51513432223) 第一轮因测试路径错误失败，已修复并启动复测，真实目标边和疾病样本比较仍未验收。
 - 后续：hdWGCNA、代谢图及组图。每种图形目标5–7种真正有区别的成熟布局，不因凑数牺牲准确性。
 
 目前 91 个候选布局：原有84个均已使用真实公开数据/公开分析结果执行（其中36个 CellChat 为实际 PBMC 表达推断，但条件/谱系标签是人工演示）；新增7个 SCENIC 布局通过人工 CSV 测试，公开真实 AUC 验收尚运行。不同验证等级不能混称为真实疾病复现；视觉审查仍需逐图进行。
