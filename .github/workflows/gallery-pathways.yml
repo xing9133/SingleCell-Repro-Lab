@@ -5,6 +5,8 @@ on:
     paths:
       - 'gallery/PathwayScores/**'
       - 'tests/pathway_gallery/**'
+      - 'gallery/FigureAssembly/**'
+      - 'tests/figure_assembly/test_publication_size.py'
       - '.github/workflows/gallery-pathways.yml'
 permissions:
   contents: read
@@ -20,12 +22,13 @@ jobs:
           create-args: >-
             -c conda-forge -c bioconda python=3.11 scanpy=1.10.4 anndata=0.10.9
             numpy=1.26 pandas=2.2 scipy=1.13 matplotlib=3.9 umap-learn=0.5.7
-            scikit-learn=1.5.2 r-base=4.3 bioconductor-ucell bioconductor-aucell bioconductor-gsva pypdf reportlab
+            scikit-learn=1.5.2 r-base=4.3 bioconductor-ucell bioconductor-aucell bioconductor-gsva pypdf reportlab pymupdf
       - name: Synthetic schema and numeric tests
         shell: bash -el {0}
         run: |
           mkdir -p results
           python tests/pathway_gallery/test_pathway.py results/synthetic
+          python tests/figure_assembly/test_publication_size.py /tmp/publication_size_synthetic
           Rscript -e 'parse(file="gallery/PathwayScores/export_pathway_scores.R"); cat("Native export adapter syntax checked, not native Seurat object test\n")'
       - name: Download public expression and fixed KEGG gene-set resource
         shell: bash -el {0}
@@ -52,6 +55,11 @@ jobs:
         run: |
           python gallery/FigureAssembly/assemble_figure.py --layout gallery/FigureAssembly/pbmc_pathway_example.json --input-dir results/ucell --out results/assembly
           test -s results/assembly/Figure_Combined.pdf
+      - name: Re-render real UCell at final physical size and audit PDF
+        shell: bash -el {0}
+        run: |
+          python gallery/FigureAssembly/render_pathway_figure.py --scores data/ucell.csv --metadata data/metadata.csv --out results/publication_size --method UCell --label 'Public PBMC3k; no disease groups'
+          python gallery/FigureAssembly/audit_figure_pdf.py results/publication_size/Figure_Combined.pdf --out results/publication_size/typography_audit.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
