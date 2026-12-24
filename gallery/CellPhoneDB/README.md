@@ -29,3 +29,40 @@ python cellphonedb_gallery.py --means means.txt --pvalues pvalues.txt --out figu
 
 ## 测试记录
 本地 Python 3.12.16、pandas 2.2.3、Matplotlib 3.10.8 实际运行 837 interactions × 144 cell-pairs（12 细胞类型），七张 PDF/PNG 输出并逐图预览。独立测试与输入表核查实际计数、重点组合的原始 mean/p 值一致；固定数据下载与真实结果 GitHub [CI 复验通过](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51612402033)；[7 张独立 PDF/PNG artifact](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51612402033/artifacts/17779255946)（保留7天）。暂未测试原生 CPDB v5 新列、DEG mode、interaction_scores、CellSign、不同日期版本或组间正式比较。后续为同一类型增加 5–7 种可选择风格，并以 v5 作者真实案例补充原生弦图（必须处理 deconvoluted 和明确方向）。
+
+
+## Stage 3.13.2 | 同一气泡图家族的多种风格
+
+参考 [ktplots 官方 V5 vignette](https://zktuong.github.io/ktplots/articles/vignette_v5.html) 和 [plot_cpdb](https://zktuong.github.io/ktplots/reference/plot_cpdb.html) 的元数据分面、均值/显著性及 score 编码范式；为表格输入提供独立实现，不是直接调用 ktplots。
+
+```bash
+python cpdb_dot_styles.py --means means.txt --evidence pvalues.txt --mode statistical --out dot_styles --label "Study and condition"
+# V5 DEG mode: binary relevance is NOT a P value
+python cpdb_dot_styles.py --means means.tsv --evidence relevant_interactions.tsv --mode deg --score interaction_scores.tsv --out v5_styles --label "Study and condition"
+```
+
+两种模式显式分开；原始 interaction ID 对齐。可用 --pairs、--ids 指定，默认按已有结果的资格计数排序，不重新检验。每个样式保存单独 PDF/PNG、source CSV 与 manifest。
+
+| 样式 | 结构与用途 |
+|---|---|
+| D01 | 仅符合阈值的稀疏气泡矩阵；空白不等于零 |
+| D02 | 均值面积、P 强度或二值 relevance 颜色，符合条件描边 |
+| D03 | 同一互作在所选 pair 中的 min-max 均值缩放；常数行明确标记 |
+| D04 | 按 Partner A 分面；共享颜色、面积编码 |
+| D05 | 真实 A/B 与 B/A 顺序的均值比较点图；不等于信号的正逆方向，不等于组间差异 |
+| D06 | V5 classification 分面，缺字段跳过、不从旧 annotation_strategy 猜测 |
+| D07 | V5 interaction_scores 的 0–100 原生数值色标，面积 mean；缺文件跳过 |
+
+统计模式可显示截断 -log10(P)；DEG mode 使用 relevance 0/1，不以其计算 P。D05 在没有非自身反向组合时跳过；D06/D07 只有对应真实字段才生成。面积有可见性基线，不表示绝对分子数。D03 不得进行跨互作原始均值比较。
+
+测试：本地真实 kidney demo 五个风格全部输出并逐图预览，72 个选中 source 单元逐一核对；独立人工构造的二值/分类/score 模式 7 图的数值与图形输出通过（非真实 V5）。V5 真正来源为固定 [ktplots v5 vignette 数据](https://github.com/zktuong/ktplots/blob/9980daa6495769e6e685b16f15a89a82b7eaddd4/data/cpdb_output_v5.RData)，提取官方演示的 means/relevant_interactions/interaction_scores 数据表；不使用 dummy SCE 做生物学分析。原生 V5 公共输出测试及 CI 弦图测试以 [实际运行](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51615398330) 为准。未测试 CellSign，也未声称是完整作者数据复现。
+
+## Stage 3.13.3 | circlize 弦图
+
+R 独立脚本直接调用 [circlize::chordDiagram](https://jokergoo.github.io/circlize/reference/chordDiagramFromDataFrame.html)；不是自己编写弦图算法。
+
+```bash
+Rscript cpdb_chord.R figures/pair_summary.csv dot_styles/dot_source.csv chord_figures
+```
+
+H01 全局符合阈值互作数弦图（默认最多 20 个组合）；H02 指定 interaction ID 的原始均值弦图（默认首个符合条件的互作，可传第四个参数）。将 partner A 与 B 分区；边没有方向箭头，不把数据库列序当做配体到受体或生物学通路方向。带明确定义方向和 deconvoluted subunit 表的基因级原生 V5 弦图仍是后续任务。
