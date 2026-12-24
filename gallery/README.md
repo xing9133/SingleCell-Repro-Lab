@@ -12,9 +12,9 @@
 - [SCENIC/pySCENIC 七类图形](pySCENIC/README.md)：真实 E14.5 心脏 AUC 1490 细胞/301 regulon 的 S01–S05、独立人工 S01–S07 和 loom 格式均通过；长标签页脚精修后再次通过，[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51577581010)，[图形 artifact](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51577581010/artifacts/17763448898)。真实 targets 与疾病样本比较仍待验证。
 - [hdWGCNA / 共表达网络七类图形](hdWGCNA/README.md)：独立人工表格 7 图及 kME/ME/TOM 数值测试通过，[实际 Paul15 常规 WGCNA 表格 CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51578330021) 及版式复测均通过：2730 细胞、400 基因、2 个非灰模块；[精修图形 artifact](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51578330021/artifacts/17763883589)。原生 hdWGCNA Seurat 对象适配待实测；TOM 标签进一步修正复测已通过（[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51578781371)）。
 - [代谢与通路评分七类图形](PathwayScores/README.md)：人工 CSV 7 图及均值、阈值比例、相关性、样本差值数值检查通过，真实 PBMC3k 的原生 UCell/AUCell（2638细胞）/GSVA（352细胞子集）各自5个图形 [CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51580608349) 已通过，15张实际图及汇总源表[artifact](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51580608349/artifacts/17765277613)；真实病例/供体分组与 scMetabolism 原生 Seurat 对象待验收。
-- [复杂 Figure 组图原型](FigureAssembly/README.md)：两套真实数据现有 PDF 本地组装试验完成，独立矢量文字、尺寸、等比例和重叠拒绝测试通过；缩放后字号仍偏小，非投稿终稿。每种图形目标5–7种真正有区别的成熟布局，不因凑数牺牲准确性。
+- [CellPhoneDB 七类绘图](CellPhoneDB/README.md)：真实公开 ktplotspy 肾免疫示例输出 837 interactions × 144 cell-pairs、12 类细胞；本地 7 张图执行、数值校验与视觉预览通过，CI 复验中。非 CPDB v5 原生新字段验证，不等于新运行通讯推断。\n- [复杂 Figure 组图原型](FigureAssembly/README.md)：两套真实数据现有 PDF 本地组装试验完成，独立矢量文字、尺寸、等比例和重叠拒绝测试通过；缩放后字号仍偏小，非投稿终稿。每种图形目标5–7种真正有区别的成熟布局，不因凑数牺牲准确性。
 
-目前 105 个候选布局：101 个已使用真实公开数据/公开分析结果执行（其中36个 CellChat 的条件/谱系标签为人工演示）；另2个 SCENIC 与2个代谢通路评分图形仅通过独立人工测试；7个共表达图形的真实验证使用由 Paul15 常规 WGCNA 产生的表格，不等同于 hdWGCNA 原生对象验证。不同验证等级不等于真实疾病复现；视觉审查仍需逐图进行。
+目前 112 个候选布局：108 个已使用真实公开数据/公开分析结果执行（其中36个 CellChat 的条件/谱系标签为人工演示）；另2个 SCENIC 与2个代谢通路评分图形仅通过独立人工测试；7个共表达图形的真实验证使用由 Paul15 常规 WGCNA 产生的表格，不等同于 hdWGCNA 原生对象验证。不同验证等级不等于真实疾病复现；视觉审查仍需逐图进行。
 
 ## 每个风格的验收门槛
 1. 标注公开论文配套源码或官方工具文档，区分直接调用、原创包装与独立实现。论文未知时不假定其使用了该方法。
@@ -23,5 +23,7 @@
 4. 人工检查版式，并与实际目标期刊尺寸、数据分布和参考图需求核对。自动生成成功不等于 SCI 发表验收。
 5. 用户付费购买的资料只在其本地私有环境检索，公开库禁止复制付费代码、预览及私有索引；公开可见同样不自动意味着可再分发。
 
-## 当前范围
-单细胞可视化复用优先；首批结构可运行，不构建全自动分析、复杂框架或 GUI。选择样式之后用 RStudio/Python 按章节运行，输出独立 PDF，再用自己的组图工作流排版。
+## 当前范围（用户更新 2026-12-24）
+**暂停自动组图研发；优先独立绘图。** 已有 FigureAssembly 原型保留但不再扩展，不设为默认步骤。选择样式后用 RStudio/Python 按章节运行，输出独立 PDF，再用自己的组图工作流排版。
+
+新增优先级：CellPhoneDB → bulk RNA-seq（DEG、样本 QC、表达、跨数据集）→ pseudobulk → NicheNet/转录调控与多数据集验证。GO/KEGG/GSEA 复用 Enrichment，常规 WGCNA 复用已有共表达基础，避免重复造轮子。空间转录组与 CUT&Tag/ChIP-seq、ATAC-seq 后续按案例开发。详细见 [绘图扩展路线](PLOTTING_ROADMAP.md)。
