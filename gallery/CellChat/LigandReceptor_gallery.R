@@ -50,8 +50,13 @@ save(bubble(select(d),"pair","Global top interactions"),"L01_global",14,8)
 if(nrow(send)) save(bubble(select(send,lr),"target",paste(focal,"outgoing")),"L02_sender")
 if(nrow(recv)) save(bubble(select(recv,lr),"source",paste(focal,"incoming")),"L03_receiver")
 # L04 双向分面，自环在两个方向中均展示
-q <- rbind(transform(select(send,lr),direction="Outgoing",partner=target),
- transform(select(recv,lr),direction="Incoming",partner=source))
+q_send <- select(send,lr)
+q_send$direction <- rep("Outgoing",nrow(q_send))
+q_send$partner <- q_send$target
+q_recv <- select(recv,lr)
+q_recv$direction <- rep("Incoming",nrow(q_recv))
+q_recv$partner <- q_recv$source
+q <- rbind(q_send,q_recv)
 save(bubble(q,"partner",focal)+facet_wrap(~direction),"L04_bidirectional",13,7)
 # L05 通路分块；同一概率尺度
 q <- f[f$pathway_name %in% pathways,,drop=FALSE]
