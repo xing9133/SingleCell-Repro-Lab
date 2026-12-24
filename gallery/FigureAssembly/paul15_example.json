@@ -1,0 +1,15 @@
+{
+  "title": "Paul15 conventional WGCNA visualization example",
+  "page_mm": [190, 285],
+  "label_pt": 11,
+  "figure_note": "Public Paul15 | conventional WGCNA test, not native hdWGCNA or disease inference",
+  "panels": [
+    {"label":"A","file":"W01_soft_power.pdf","rect_mm":[5,11,103,55]},
+    {"label":"B","file":"W02_module_sizes.pdf","rect_mm":[110,11,75,55]},
+    {"label":"C","file":"W03_hub_rank.pdf","rect_mm":[5,68,180,76]},
+    {"label":"D","file":"W04_ME_correlation.pdf","rect_mm":[5,146,58,54]},
+    {"label":"E","file":"W05_ME_embedding.pdf","rect_mm":[65,146,120,54]},
+    {"label":"F","file":"W06_ME_celltype_heatmap.pdf","rect_mm":[5,202,108,78]},
+    {"label":"G","file":"W07_TOM_hub_network.pdf","rect_mm":[115,202,70,78]}
+  ]
+}
