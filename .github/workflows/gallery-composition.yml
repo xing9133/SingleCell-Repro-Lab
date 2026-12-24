@@ -1,0 +1,34 @@
+name: Composition gallery real Haber
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gallery/Composition/**'
+      - 'tests/composition_gallery/**'
+      - '.github/workflows/gallery-composition.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: composition
+          create-args: >-
+            -c conda-forge
+            r-base=4.3 r-ggplot2=3.5.2 r-scales
+      - name: Render and verify published mouse sample counts
+        shell: bash -el {0}
+        run: |
+          mkdir -p data results
+          curl -fL --retry 3 https://raw.githubusercontent.com/theislab/scCODA/eb6da8b1d8d8427e7237ada546fe3462a2ae6b6d/sccoda/datasets/haber_counts.csv -o data/haber_counts.csv
+          Rscript tests/composition_gallery/run_haber.R
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: composition-Haber2017-public-counts
+          path: results/composition_gallery/
+          retention-days: 7
