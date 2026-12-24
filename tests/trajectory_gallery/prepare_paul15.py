@@ -8,6 +8,7 @@ import scanpy as sc
 
 Path("data").mkdir(exist_ok=True)
 sc.settings.datasetdir = Path("data/scanpy")
+sc.settings.datasetdir.mkdir(parents=True, exist_ok=True)
 adata = sc.datasets.paul15()
 assert adata.obs_names.is_unique and adata.var_names.is_unique
 root = int(adata.uns["iroot"])  # provided by Scanpy dataset, not selected from outcome
