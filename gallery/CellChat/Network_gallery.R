@@ -5,6 +5,7 @@ input <- "results/cellchat_final.rds"
 out <- "results/cellchat_network_gallery"
 focal <- "Microglia"
 pathway <- "CCL"
+hierarchy_receivers <- NULL # 手动设定至少2个接收组，且剩余组至少2个；V2.1.2 单组会降维报错
 dir.create(out,recursive=TRUE,showWarnings=FALSE)
 o <- readRDS(input)
 stopifnot(inherits(o,"CellChat"),is.factor(o@idents))
@@ -37,7 +38,12 @@ if(any(r>0)) render("N04_receiver",function() circle(r,max(weight),paste(focal,"
 # N05/N06 指定通路的弦图和层级图
 if(pathway %in% o@netP$pathways) {
  render("N05_pathway_chord",function() netVisual_aggregate(o,signaling=pathway,layout="chord",color.use=colors))
- if(length(groups)>=3) render("N06_pathway_hierarchy",function() netVisual_aggregate(o,signaling=pathway,layout="hierarchy",vertex.receiver=i,color.use=colors))
+ if(!is.null(hierarchy_receivers)) {
+  if(anyDuplicated(hierarchy_receivers)||!all(hierarchy_receivers %in% groups)||length(hierarchy_receivers)<2||length(groups)-length(hierarchy_receivers)<2) stop("N06: hierarchy_receivers 需至少2个有效组，且剩余组至少2个")
+  receivers <- match(hierarchy_receivers,groups)
+  render("N06_pathway_hierarchy",function() netVisual_aggregate(o,signaling=pathway,layout="hierarchy",vertex.receiver=receivers,color.use=colors))
+  write.csv(data.frame(receiver=hierarchy_receivers),file.path(out,"source_hierarchy_receivers.csv"),row.names=FALSE)
+ } else message("N06 skipped: explicitly choose hierarchy_receivers")
 } else message("Pathway absent; N05/N06 skipped")
 write.csv(count,file.path(out,"source_count.csv"))
 write.csv(weight,file.path(out,"source_weight.csv"))
