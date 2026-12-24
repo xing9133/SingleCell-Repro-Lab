@@ -39,7 +39,7 @@ jobs:
           # The upstream archive contains built objects from another platform.
           # Remove generated binaries only, preserving original C/C++ source.
           tar -xzf /tmp/cellchat-v2.1.2.tar.gz -C /tmp
-          find /tmp/CellChat-2.1.2/src -maxdepth 1 -type f \\( -name '*.o' -o -name '*.so' -o -name '*.dll' -o -name '*.dylib' \\) -delete
+          find /tmp/CellChat-2.1.2/src -maxdepth 1 -type f \( -name '*.o' -o -name '*.so' -o -name '*.dll' -o -name '*.dylib' \) -delete
           R CMD INSTALL --preclean /tmp/CellChat-2.1.2
           Rscript -e 'library(CellChat); stopifnot(packageVersion("CellChat") == "2.1.2")'
       - name: Infer public PBMC networks and render galleries
