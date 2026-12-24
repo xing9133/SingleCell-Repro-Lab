@@ -204,7 +204,7 @@ for (i in seq_along(chosen_pairs)) {
       circos.clear()
       on.exit(circos.clear())
       par(mar=c(.7,.7,2,.7))
-      circos.par(gap.degree=2)
+      circos.par(gap.degree=2,canvas.xlim=c(-1.3,1.3),canvas.ylim=c(-1.3,1.3))
       chordDiagram(edges,order=used,grid.col=pal[used],directional=1,
                    direction.type=c("diffHeight","arrows"),link.arr.type="big.arrow",
                    transparency=.4,annotationTrack="grid",preAllocateTracks=list(track.height=.13),reduce=0)
