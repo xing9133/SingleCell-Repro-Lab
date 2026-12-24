@@ -16,7 +16,8 @@ run <- function(path,args) {
 }
 # Select fixed lexical first six labels for visual facet layout only; not based on outcome.
 run("gallery/Trajectory/Pseudotime_gallery.R",list(
- genes=genes,graph="data/paga_edges.csv",graph_label="PAGA cluster links (connectivity >= 0.1)",
+ genes=genes,graph="data/paga_edges.csv",graph_label="PAGA cluster links",graph_weight_col="PAGA_connectivity",graph_min_weight=.3,
+ trend_mode="gam",
  embedding_label="UMAP / DPT (Paul15)",expression_label="log1p supplied debatched expression",
  facet_groups=head(sort(unique(m$celltype)),6)))
 # Official published precomputed predictions (different dataset). No phenotype labels in CSV.
@@ -46,6 +47,10 @@ for(g in genes) {
  q <- z[z$gene==g & is.finite(z$z),]
  if(nrow(q)>1) stopifnot(abs(mean(q$z))<1e-9,abs(sd(q$z)-1)<1e-9)
 }
+edge <- read.csv(file.path(out,"source_graph_displayed.csv"))
+stopifnot(nrow(edge)>0,all(edge$PAGA_connectivity>=.3))
+trend <- read.csv(file.path(out,"source_gene_trend.csv"))
+stopifnot(all(is.finite(trend$trend[trend$n>=3])),all(is.na(trend$trend[trend$n<3])))
 q <- read.csv(file.path(out,"source_cytotrace2_scores.csv"))
 stopifnot(identical(q$cell_id,rownames(p)),isTRUE(all.equal(q$score,p$CytoTRACE2_Score)),
  all(q$group=="All cells"))
