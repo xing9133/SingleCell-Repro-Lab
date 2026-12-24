@@ -1,0 +1,53 @@
+name: pySCENIC gallery public AUC and format validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gallery/pySCENIC/**'
+      - 'tests/scenic_gallery/**'
+      - '.github/workflows/gallery-scenic.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: scenic-gallery
+          create-args: >-
+            -c conda-forge python=3.11 numpy=1.26 pandas=2.2 scipy=1.13
+            matplotlib=3.9 h5py umap-learn=0.5.7 r-base=4.3
+      - name: Test seven layouts and synthetic loom format
+        shell: bash -el {0}
+        run: |
+          mkdir -p results
+          python tests/scenic_gallery/test_scenic_gallery.py results/synthetic
+      - name: Download fixed public tutorial AUC and metadata
+        shell: bash -el {0}
+        run: |
+          mkdir -p data
+          base=https://raw.githubusercontent.com/FloWuenne/scFunctions/07c34da4db10d63d8123b21685d8974f98740948/example_data
+          curl -fL --retry 3 "$base/regulonAUC_subset.Rds" -o data/regulonAUC_subset.Rds
+          curl -fL --retry 3 "$base/metadata_sub.Rds" -o data/metadata_sub.Rds
+          Rscript tests/scenic_gallery/prepare_public.R
+          python tests/scenic_gallery/prepare_embedding.py
+      - name: Render real public AUC layouts and confirm outputs
+        shell: bash -el {0}
+        run: |
+          python gallery/pySCENIC/scenic_gallery.py --auc data/auc.csv --metadata data/meta_embedding.csv --out results/public --embedding-label 'AUC UMAP' --label 'Published E14.5 heart AUC; activity-space UMAP'
+          test "$(find results/public -name 'S*.pdf' | wc -l)" -eq 5
+          test "$(find results/public -name 'S*.png' | wc -l)" -eq 5
+          # Input cell-level data are not redistributed; output figure and summaries only.
+          rm results/public/embedding_source.csv
+          python -m pip freeze > results/versions.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scenic-public-AUC-and-separate-synthetic
+          path: |
+            results/
+            !results/public/embedding_source.csv
+          retention-days: 7
