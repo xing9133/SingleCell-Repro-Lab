@@ -91,7 +91,7 @@ save_plot(g2,"T02_subtype_embedding",11,max(5,ceiling(length(facet_groups)/3)*3)
 
 # T03：各亚群拟时序的分布、箱线和中位数（细胞层面描述，无显著性检验）
 n_group <- table(p$celltype)
-valid <- names(n_group[n_group>=5])
+valid <- names(which(vapply(split(p$pseudotime,p$celltype),function(z) length(z)>=5&&length(unique(z))>=2,logical(1))))
 med <- aggregate(pseudotime~celltype,p,median)
 small <- p[!p$celltype %in% valid,]
 g3 <- ggplot(p,aes(pseudotime,celltype,fill=celltype))+
@@ -118,8 +118,9 @@ if(nrow(ridge)) {
 
 # ===== 4. 关键基因：仅选用已有表达表 =====
 a <- read.csv(expression,stringsAsFactors=FALSE,check.names=FALSE)
+if(!"cell_id" %in% names(a)) stop("expression 缺少 cell_id")
 a$cell_id <- as.character(a$cell_id)
-if(!"cell_id" %in% names(a)||anyNA(a$cell_id)||anyDuplicated(a$cell_id)) stop("expression cell_id 必须唯一")
+if(anyNA(a$cell_id)||anyDuplicated(a$cell_id)) stop("expression cell_id 必须唯一")
 if(!length(genes)||anyDuplicated(genes)||!all(genes %in% names(a))) stop("指定基因不存在或重复")
 if(!all(vapply(a[genes],is.numeric,logical(1)))||any(!is.finite(as.matrix(a[genes])))) stop("表达必须为有限数值")
 i <- match(p$cell_id,a$cell_id)
