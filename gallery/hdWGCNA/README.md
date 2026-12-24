@@ -38,5 +38,8 @@ python hdwgcna_gallery.py --input hdwgcna_tables --out hdwgcna_figures --modules
 - Morabito et al., 2023, Cell Reports Methods 3:100498, DOI [10.1016/j.crmeth.2023.100498](https://doi.org/10.1016/j.crmeth.2023.100498)；官方 [基础教程](https://smorabit.github.io/hdWGCNA/articles/basic_tutorial.html) 与 [网络可视化](https://smorabit.github.io/hdWGCNA/articles/network_visualizations.html)。
 - 官方源码固定 [099a331b2d93e39b349f381905d422bfd11f97b2](https://github.com/smorabit/hdWGCNA/tree/099a331b2d93e39b349f381905d422bfd11f97b2)，核对 GetModules、GetMEs、GetPowerTable、GetTOM 文档与基础教程中的模块列名。图形为独立实现，不复制原论文图。
 - 工程测试人工数据：7 个图形、signed kME 排序、ME 相关性与分组均值、TOM 筛选与样本均值在本地已通过。
-- 真实表格验证设计：scanpy.datasets.paul15() 的公开 Paul et al. 2015 数据，采用固定小规模常规 WGCNA（不是 hdWGCNA/metacell 流程）生成实际模块、ME 和 TOM，使用原有细胞注释与计算的 UMAP，不伪造 sample/disease。此验证不能替代原生 hdWGCNA 运行或论文复现。原始数据不提交仓库。Paul15 数据 accession/再分发许可尚未独立核实；不上传逐细胞源表。
+- 真实表格验证（通过）：scanpy.datasets.paul15() 的公开 Paul et al. 2015 数据，采用固定小规模常规 WGCNA（不是 hdWGCNA/metacell 流程）生成实际模块、ME 和 TOM，使用原有细胞注释与计算的 UMAP，不伪造 sample/disease。此验证不能替代原生 hdWGCNA 运行或论文复现。实际运行 2730 细胞、400 基因、2 非灰模块；7 PDF/PNG 均通过（[首次](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51578220546)，[布局修订复测](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51578330021/artifacts/17763883589)），TOM 标签进一步修订 [CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51578781371)。固定 power 6 只为工程测试，实际 signed scale-free fit 较低，不是分析推荐。原始数据不提交仓库。Paul15 数据 accession/再分发许可尚未独立核实；不上传逐细胞源表。
 - 正式输入自有数据留在本地；付费或私有文件从未提交。
+
+## 仍待原生对象验收
+模块基因树状图需要原始网络 dendrogram（不能从模块分类或 ME 相关性重构冒充）。在已有 hdWGCNA 对象中可使用官方 PlotDendrogram；多 block 对象需要分别确认。此次没有将该图计入7个布局，也没有验证真实 hdWGCNA 对象的 TOM 索引或 ME/hME 适配。
