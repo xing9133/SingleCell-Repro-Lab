@@ -49,7 +49,7 @@ if(input_mode=="clusterProfiler") {
     if(length(genes)!=chosen$size[i]) stop("原基因集和排名与结果 size 不一致：",pathway_ids[i])
     # 仅按原排名重画运行富集分数，不调用 fgsea 重新置换或调整 P 值。
     plots[[i]] <- fgsea::plotEnrichment(z$pathways[[pathway_ids[i]]],stats,gseaParam=z$gseaParam)+
-      labs(title=pathway_ids[i],subtitle=sprintf("NES = %.2f; adjusted P = %s",chosen$NES[i],format(chosen$padj[i],digits=3,scientific=TRUE)))+
+      labs(title=scales::label_wrap(75)(gsub("_"," ",pathway_ids[i],fixed=TRUE)),subtitle=sprintf("NES = %.2f; adjusted P = %s",chosen$NES[i],format(chosen$padj[i],digits=3,scientific=TRUE)))+
       theme_bw(base_size=11)+theme(plot.title=element_text(face="bold",size=11),panel.grid.minor=element_blank())
   }
   plot <- wrap_plots(plots,ncol=1)
@@ -63,7 +63,7 @@ if(input_mode=="clusterProfiler") {
   write.csv(data.frame(gseaParam=z$gseaParam,scoreType=z$scoreType),file.path(out,"parameters_fgsea.csv"),row.names=FALSE)
   height <- 3.5*length(pathway_ids)
 } else stop("input_mode 应为 fgsea 或 clusterProfiler")
-ggsave(file.path(out,"E06_GSEA_curves.pdf"),plot,width=10,height=height)
-ggsave(file.path(out,"E06_GSEA_curves.png"),plot,width=10,height=height,dpi=300)
+ggsave(file.path(out,"E06_GSEA_curves.pdf"),plot,width=10,height=height,bg="white")
+ggsave(file.path(out,"E06_GSEA_curves.png"),plot,width=10,height=height,dpi=300,bg="white")
 writeLines(c("No new GSEA inference; use original ranks, gene sets, settings and results.",
   capture.output(sessionInfo())),file.path(out,"sessionInfo_GSEA.txt"))
