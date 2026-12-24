@@ -24,6 +24,8 @@ d <- read.csv(input,check.names=FALSE,stringsAsFactors=FALSE)
 req <- c("contrast","direction","ID","Description","Count","GeneRatio","p.adjust","geneID")
 if(!all(req %in% names(d))) stop("缺少列：",paste(setdiff(req,names(d)),collapse=", "))
 d <- d[,req]
+# 保持数字型 Entrez/term ID 也按字符键处理
+for(k in c("contrast","direction","ID","Description","GeneRatio","geneID")) d[[k]] <- as.character(d[[k]])
 if(anyNA(d)||anyDuplicated(d[c("contrast","direction","ID")])) stop("存在缺失或重复的 contrast/direction/ID")
 if(!all(d$direction %in% c("Up","Down","All"))) stop("direction 必须为 Up、Down 或 All（非通路活性）")
 if(!is.numeric(d$Count)||any(!is.finite(d$Count)|d$Count<=0|d$Count!=floor(d$Count))) stop("Count 必须为正整数")
@@ -41,7 +43,9 @@ d$ratio <- num/den
 d$logq <- -log10(pmax(d$p.adjust,q_floor))
 d$capped <- d$p.adjust<q_floor
 d$profile <- paste(d$contrast,d$direction,sep=" | ")
-d$label <- paste0(d$Description," [",d$ID,"]")
+labels <- unique(d[c("ID","Description")])
+dup <- labels$Description[duplicated(labels$Description)]
+d$label <- ifelse(d$Description %in% dup,paste0(d$Description," [",d$ID,"]"),d$Description)
 if(is.null(primary_contrast)) primary_contrast <- d$contrast[1]
 p <- d[d$contrast==primary_contrast & d$direction==primary_direction,]
 if(!nrow(p)) stop("未找到 primary_contrast/primary_direction")
