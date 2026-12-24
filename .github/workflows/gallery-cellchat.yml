@@ -7,6 +7,9 @@ on:
       - 'tests/cellchat_gallery/**'
       - '.github/workflows/gallery-cellchat.yml'
       - 'paper_cases/Case002_CellChat_Figure/**'
+concurrency:
+  group: cellchat-gallery-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -42,13 +45,32 @@ jobs:
           find /tmp/CellChat-2.1.2/src -maxdepth 1 -type f \( -name '*.o' -o -name '*.so' -o -name '*.dll' -o -name '*.dylib' \) -delete
           R CMD INSTALL --preclean /tmp/CellChat-2.1.2
           Rscript -e 'library(CellChat); stopifnot(packageVersion("CellChat") == "2.1.2")'
-      - name: Infer public PBMC networks and render galleries
+      # Public-only inference cache; save before visualization so a plot failure does not require recomputation.
+      - uses: actions/cache/restore@v4
+        id: public-pbmc
+        with:
+          path: |
+            results/cellchat_final.rds
+            data/cellchat_gallery/
+          key: pbmc3k-cellchat-v2.1.2-${{ hashFiles('tests/cellchat_gallery/prepare_pbmc.R', '.github/workflows/gallery-cellchat.yml') }}
+      - name: Infer public PBMC networks
+        if: steps.public-pbmc.outputs.cache-hit != 'true'
         shell: bash -el {0}
         run: |
           mkdir -p data results
           curl -fL --retry 3 https://cf.10xgenomics.com/samples/cell-exp/1.1.0/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz -o data/pbmc.tar.gz
           tar -xzf data/pbmc.tar.gz -C data
           Rscript tests/cellchat_gallery/prepare_pbmc.R
+      - uses: actions/cache/save@v4
+        if: steps.public-pbmc.outputs.cache-hit != 'true'
+        with:
+          path: |
+            results/cellchat_final.rds
+            data/cellchat_gallery/
+          key: ${{ steps.public-pbmc.outputs.cache-primary-key }}
+      - name: Render galleries and verify
+        shell: bash -el {0}
+        run: |
           Rscript tests/cellchat_gallery/run_gallery.R
           Rscript tests/cellchat_gallery/verify.R
       - uses: actions/upload-artifact@v4
