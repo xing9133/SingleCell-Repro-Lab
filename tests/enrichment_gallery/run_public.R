@@ -9,10 +9,13 @@ dir.create("data",showWarnings=FALSE)
 ora <- function(genes,direction) {
  r <- as.data.frame(fora(examplePathways,genes=genes,universe=names(stats),minSize=15,maxSize=500))
  r <- r[r$overlap>0,]
+ # fgsea versions differ in overlap membership column; exact set intersection is invariant.
+ hit <- lapply(r$pathway,function(id) intersect(examplePathways[[id]],genes))
+ stopifnot(all(lengths(hit)==r$overlap))
  data.frame(contrast="Th1 vs naive (rank extremes)",direction=direction,ID=r$pathway,
   Description=sub("^[0-9]+_","",r$pathway),Count=r$overlap,
   GeneRatio=paste(r$overlap,length(genes),sep="/"),p.adjust=r$padj,
-  geneID=vapply(r$leadingEdge,paste,FUN.VALUE=character(1),collapse="/"))
+  geneID=vapply(hit,paste,FUN.VALUE=character(1),collapse="/"))
 }
 d <- rbind(ora(head(names(stats),200),"Up"),ora(tail(names(stats),200),"Down"))
 write.csv(d,"data/ora_results.csv",row.names=FALSE)
