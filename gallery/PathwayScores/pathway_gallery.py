@@ -110,7 +110,8 @@ def main():
     threshold.rename("threshold").to_csv(out/"dot_thresholds.csv")
     fraction.to_csv(out/"fraction_above_threshold.csv")
     xx,yy=np.meshgrid(np.arange(len(types)),np.arange(len(paths)))
-    fig,ax=plt.subplots(figsize=(max(6,.56*len(types)+2),max(3,.38*len(paths)+1.8)))
+    fig,(ax,legax)=plt.subplots(1,2,figsize=(max(7,.56*len(types)+3.4),max(3,.38*len(paths)+1.8)),
+                              gridspec_kw={"width_ratios":[max(3,.5*len(types)),1.7]})
     cmap=plt.get_cmap("RdBu_r").copy(); cmap.set_bad("#E0E0E0")
     im=ax.scatter(xx.ravel(),yy.ravel(),s=180*fraction.to_numpy().ravel(),
                   c=z.to_numpy().ravel(),cmap=cmap,vmin=-2,vmax=2,
@@ -121,9 +122,10 @@ def main():
     ax.set_axisbelow(True); ax.grid(color="#EEEEEE")
     fig.colorbar(im,ax=ax,label="Row z-score",shrink=.7)
     for v in [0,.25,.5,.75,1]:
-        ax.scatter([],[],s=180*v,c="#888888",label=f"{v:.0%}",edgecolors="#AAAAAA",linewidths=.35)
-    ax.legend(title=f"Fraction > {threshold_label.lower()}",frameon=False,loc="upper left",
-              bbox_to_anchor=(1.15,.55),fontsize=8,title_fontsize=8)
+        legax.scatter([],[],s=180*v,c="#888888",label=f"{v:.0%}",edgecolors="#AAAAAA",linewidths=.35)
+    legax.axis("off")
+    legax.legend(title=f"Fraction >\n{threshold_label.lower()}",frameon=False,loc="center left",
+                  fontsize=8,title_fontsize=8)
     ax.set_title("Pathway score and above-threshold fraction")
     save(fig,out,"M02_activity_dotmatrix",note)
 
