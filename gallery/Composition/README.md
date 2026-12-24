@@ -12,7 +12,7 @@ R 4.3，ggplot2 3.5.2、scales；Seurat 输入需在原本能读取 RDS 的环�
 | C01 | 样本 100% 堆叠比例 | 每个样本一根柱，按条件分面 |
 | C02 | 条件平均 100% 堆叠 | 样本等权平均，不是池化细胞 |
 | C03 | 捕获细胞数量堆叠 | 展示测序细胞数和组成，不代表组织绝对丰度 |
-| C04 | 分面箱线 + 样本点 | 每个点一个样本，分面 y 轴独立 |
+| C04 | 分面箱线 + 样本点 | 每个点一个样本，分面 y 轴独立；均值短横线，默认 n≥5 才显示箱线（仅视觉规则，不是统计阈值） |
 | C05 | 样本-细胞类型热图 | 共用真实比例色阶，不做 Z-score |
 | C06 | 条件均值点阵 | 点面积代表平均比例 |
 | C07 | 相对参考组双向差异条 | 百分比点差；不是倍数变化、p 值或显著性 |
@@ -25,4 +25,4 @@ R 4.3，ggplot2 3.5.2、scales；Seurat 输入需在原本能读取 RDS 的环�
 - [Haber et al. 2017](https://doi.org/10.1038/nature24489) 的 scCODA 官方示例公开计数表：[固定版本数据路径](https://github.com/theislab/scCODA/blob/eb6da8b1d8d8427e7237ada546fe3462a2ae6b6d/sccoda/datasets/haber_counts.csv)（10 个样本、4 个条件、8 种细胞类型）。CI 在运行时下载；不提交数据副本。
 - C03/C05/C06/C07 是同一组成表的独立通用统计图形，非作者 Figure 原图复刻。
 
-验证：CI 测试真实计数表、按原计数展开的等效 metadata 格式、比例和均值一致性、七种输出。首轮运行状态见 Actions，未完成视觉验收前不称为投稿就绪。
+验证：CI 测试真实计数表、按原计数展开的等效 metadata 格式、比例和均值一致性、七种输出。首轮 [GitHub Actions](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51506590658) 成功，7 张 PDF/PNG 均生成；下载图形进行视觉检查后修订低样本数组箱线、热图零起点以及对照差异分面等，复测见 [第二轮 Actions](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51506808062)。不同实验样本数、标签长度和目标期刊尺寸仍需人工确认，不称为投稿就绪。
