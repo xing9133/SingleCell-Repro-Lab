@@ -1,5 +1,6 @@
 # Published E14.5 SCENIC tutorial files; no re-inference.
-auc <- as.matrix(readRDS("data/regulonAUC_subset.Rds"))
+raw_auc <- readRDS("data/regulonAUC_subset.Rds")
+auc <- if (isS4(raw_auc)) as.matrix(AUCell::getAUC(raw_auc)) else as.matrix(raw_auc)
 meta <- as.data.frame(readRDS("data/metadata_sub.Rds"))
 stopifnot(!anyDuplicated(rownames(meta)), "cell_type" %in% names(meta))
 ids <- rownames(meta)
