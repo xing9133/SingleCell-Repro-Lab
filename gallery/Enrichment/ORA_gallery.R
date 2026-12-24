@@ -77,7 +77,7 @@ chosen$plot_label <- paste(chosen$label,chosen$profile,sep="|||")
 chosen$plot_label <- factor(chosen$plot_label,levels=rev(unique(chosen$plot_label)))
 g2 <- ggplot(chosen,aes(logq,plot_label,fill=direction))+geom_col(width=.7)+
  facet_wrap(~profile,scales="free_y",ncol=2)+
- scale_y_discrete(labels=function(x) wrap(sub("|||.*","",x,fixed=TRUE)))+
+ scale_y_discrete(labels=function(x) wrap(vapply(strsplit(x,"|||",fixed=TRUE),function(z) z[1],character(1))))+
  scale_fill_manual(values=c(Up="#B85C55",Down="#427CA2",All="#258578"),guide="none")+
  base+labs(title="Enrichment by profile",x="-log10(adjusted P)",y=NULL)
 # 避免把大量条件强行塞入单页，可在运行前筛选所需对比
