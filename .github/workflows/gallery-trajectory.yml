@@ -1,0 +1,38 @@
+name: Trajectory gallery real public data
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gallery/Trajectory/**'
+      - 'tests/trajectory_gallery/**'
+      - '.github/workflows/gallery-trajectory.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: trajectory
+          create-args: >-
+            -c conda-forge
+            python=3.11 scanpy=1.10.4 anndata=0.10.9 numpy=1.26.4 python-igraph=0.11
+            r-base=4.3 r-ggplot2=3.5.2 r-ggridges r-scales
+      - name: Prepare actual Paul15 DPT and public CytoTRACE2 scores
+        shell: bash -el {0}
+        run: |
+          mkdir -p data results
+          python tests/trajectory_gallery/prepare_paul15.py
+          curl -fL --retry 3 https://raw.githubusercontent.com/digitalcytometry/cytotrace2/33b9c6bbb0f8591ae7c5f7799e19d6ce5fec9789/Vignette1_CytoTRACE2_results.csv -o data/Vignette1_CytoTRACE2_results.csv
+      - name: Render and verify source values
+        shell: bash -el {0}
+        run: Rscript tests/trajectory_gallery/run_public.R
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trajectory-Paul15-and-CytoTRACE2-vignette-separate
+          path: results/trajectory_gallery/
+          retention-days: 7
