@@ -50,4 +50,5 @@ saveRDS(list(stats=geneRanks, pathways=pathways, results=fgseaRes,
 - [多条件富集图](https://yulab-smu.top/biomedical-knowledge-mining-book/comparecluster-visualization.html)
 - [fgsea 官方教程](https://bioconductor.org/packages/release/bioc/vignettes/fgsea/inst/doc/fgsea-tutorial.html)
 - 测试使用 fgsea 官方自带的 GSE14308 Th1/naive 实验排名与小鼠 Reactome 基因集，ORA 输入以固定 top/bottom 200 排名为演示（不是以差异显著性筛选的 DEGs）；真正的 fgsea/fora 数值，非模拟。CI 仅负责测试计算，用户脚本不执行分析。
+- [首次完整验证成功](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51508774240)：7 个 PDF/PNG、原 P 值、GeneRatio、Jaccard、NES/padj 一致性检查通过。实际查看 7 张图后进一步调整网络图白底、通路名称换行、网络阈值及双向图对称坐标，并提交 [复测](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51509028549)。
 - 独立绘图实现，不是发表论文 Figure 逐像素复刻。测试在 GitHub Actions；GO/KEGG、clusterProfiler 对象兼容以及用户自己的单细胞结果需进一步验收。
