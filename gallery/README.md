@@ -9,10 +9,11 @@
 - [细胞比例与组成 7 种布局](Composition/README.md)：真实 Haber 2017 小鼠 10 个样本计数表、等效 metadata 及计算检查已通过（[CI 证据](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51506969653)）；视觉精修复测通过。
 - [功能富集 7 种布局](Enrichment/README.md)：fgsea 官方 GSE14308 真实排名与 Reactome 基因集的 ORA/GSEA 结果执行与数值检查通过（[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51508774240)）；视觉精修复测已通过（[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51509028549)）。该测试不是单细胞表达数据，也未验证全部 GO/KEGG 与 gseaResult 对象版本。
 - [拟时序与分化潜能 7 种布局](Trajectory/README.md)：真实 Paul15 数据的 Scanpy DPT/PAGA 与独立的 CytoTRACE2 官方小鼠胰腺评分表通过输出及数值检查（[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51509989113)）。Monocle2/3 原生对象适配、Seurat RDS 和表型分组模式尚未实测；图边过滤和 GAM 视觉修订复测已通过（[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51510457484)），GAM 为无约束描述性平滑，低值区可能有轻微负拟合值，默认仍使用真实分箱中位数。
-- [SCENIC/pySCENIC 七类图形](pySCENIC/README.md)：人工 CSV 7 图、RSS/均值/样本聚合/相关检查通过；[公开真实 AUC 与 loom 格式 CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51513639252) 人工 CSV 与人工 loom 格式测试均已通过（[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51513432223)），真实数据下载成功但读取缺 AUCell；已补依赖及原生 getAUC 后复测，真实目标边和疾病样本比较仍未验收。
-- 后续：hdWGCNA、代谢图及组图。每种图形目标5–7种真正有区别的成熟布局，不因凑数牺牲准确性。
+- [SCENIC/pySCENIC 七类图形](pySCENIC/README.md)：真实 E14.5 心脏 AUC 1490 细胞/301 regulon 的 S01–S05、独立人工 S01–S07 和 loom 格式均通过；长标签页脚精修后再次通过，[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51577581010)，[图形 artifact](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51577581010/artifacts/17763448898)。真实 targets 与疾病样本比较仍待验证。
+- [hdWGCNA / 共表达网络七类图形](hdWGCNA/README.md)：独立人工表格 7 图及 kME/ME/TOM 数值测试通过，[实际 Paul15 常规 WGCNA 表格 CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51578330021) 已启动；原生 hdWGCNA Seurat 对象适配待实测。
+- 后续：代谢图及组图。每种图形目标5–7种真正有区别的成熟布局，不因凑数牺牲准确性。
 
-目前 91 个候选布局：原有84个均已使用真实公开数据/公开分析结果执行（其中36个 CellChat 为实际 PBMC 表达推断，但条件/谱系标签是人工演示）；新增7个 SCENIC 布局通过人工 CSV 测试，公开真实 AUC 验收尚运行。不同验证等级不能混称为真实疾病复现；视觉审查仍需逐图进行。
+目前 98 个候选布局：89 个已使用真实公开数据/公开分析结果执行（其中36个 CellChat 的条件/谱系标签为人工演示）；另2个 SCENIC 与7个共表达图形通过独立人工测试，后者真实表格验证进行中。不同验证等级不等于真实疾病复现；视觉审查仍需逐图进行。
 
 ## 每个风格的验收门槛
 1. 标注公开论文配套源码或官方工具文档，区分直接调用、原创包装与独立实现。论文未知时不假定其使用了该方法。
