@@ -110,20 +110,24 @@ g3 <- ggplot(p,aes(sample,count,fill=celltype))+geom_col(width=.83)+
 save_plot(g3,"C03_sample_counts",max(9,length(sample_order)*.32+3),5.5)
 
 # C04 样本分布；每点一个样本；不自动显著性检验
+# 小样本组仅显示全部样本点及均值线，不夸大分位数的信息。
+box_data <- p[p$condition %in% names(which(table(samples$condition)>=5)),]
 g4 <- ggplot(p,aes(condition,proportion,colour=condition))+
-  geom_boxplot(outlier.shape=NA,width=.55,alpha=.15)+
+  geom_boxplot(data=box_data,outlier.shape=NA,width=.55,alpha=.15)+
+  geom_point(data=means,shape=95,size=7,show.legend=FALSE)+
   geom_point(position=position_jitter(width=.12,height=0,seed=42),size=2.4,alpha=.85)+
   facet_wrap(~celltype,scales="free_y",ncol=4)+
   scale_colour_manual(values=group_pal,guide="none")+
   scale_y_continuous(labels=label_percent(accuracy=.1),limits=c(0,NA))+
-  base+labs(title="Sample-level proportions",x=NULL,y="Captured cell fraction")
+  base+labs(title="Sample-level proportions",x=NULL,y="Captured cell fraction",
+  caption="Each point is one sample; horizontal line = mean; boxes shown only for groups with n ≥ 5.")
 save_plot(g4,"C04_sample_distribution",11,max(5,ceiling(length(celltype_order)/4)*2.5))
 
 # C05 样本 × 细胞类型绝对比例热图（不是 z-score）
 g5 <- ggplot(p,aes(sample,celltype,fill=proportion))+geom_tile(colour="white",linewidth=.35)+
   facet_grid(~condition,scales="free_x",space="free_x")+
-  scale_fill_gradient(low="#F7FAFA",high="#135E69",labels=label_percent(accuracy=1))+
-  base+theme(panel.grid=element_blank())+
+  scale_fill_gradient(low="#F7FAFA",high="#135E69",limits=c(0,max(p$proportion)),labels=label_percent(accuracy=1))+
+  base+theme(panel.grid=element_blank(),legend.title=element_text(size=10))+
   labs(title="Cell fractions across samples",x=NULL,y=NULL,fill="Fraction")
 save_plot(g5,"C05_sample_heatmap",max(9,length(sample_order)*.34+3),max(4,length(celltype_order)*.35+2))
 
@@ -131,19 +135,20 @@ save_plot(g5,"C05_sample_heatmap",max(9,length(sample_order)*.34+3),max(4,length
 g6 <- ggplot(means,aes(condition,celltype,size=proportion,colour=celltype))+
   geom_point(alpha=.9)+scale_colour_manual(values=palette,guide="none")+
   scale_size_area(max_size=12,labels=label_percent(accuracy=1),name="Mean fraction")+
-  base+labs(title="Mean sample fraction by condition",x=NULL,y=NULL)
+  base+theme(legend.title=element_text(size=10))+labs(title="Mean sample fraction by condition",x=NULL,y=NULL)
 save_plot(g6,"C06_mean_dot_matrix",8,max(4,length(celltype_order)*.45+2))
 
 # C07 相对预设参考条件的百分比点差（不是 fold change 或显著性）
 lim <- max(abs(delta$delta_pp)); if(lim==0) lim <- 1
 g7 <- ggplot(delta,aes(delta_pp,celltype,fill=delta_pp>0))+
   geom_vline(xintercept=0,colour="grey50")+geom_col(width=.65)+
-  facet_wrap(~condition,ncol=2)+
+  facet_wrap(~condition,ncol=min(3,length(condition_order)-1))+
   scale_fill_manual(values=c("TRUE"="#B85C55","FALSE"="#427CA2"),guide="none")+
   scale_x_continuous(limits=c(-lim,lim),expand=expansion(mult=.12))+
   base+theme(axis.text.x=element_text(angle=0))+
   labs(title=paste("Mean fraction difference vs",reference),x="Percentage-point difference",y=NULL)
-save_plot(g7,"C07_reference_delta",10,max(5,length(celltype_order)*.38+2))
+save_plot(g7,"C07_reference_delta",max(7,min(3,length(condition_order)-1)*4),
+  max(4,ceiling((length(condition_order)-1)/3)*(length(celltype_order)*.35+1.8)))
 
 writeLines(c("Descriptive composition of captured cells only; no differential abundance inference.",
   capture.output(sessionInfo())),file.path(out,"sessionInfo.txt"))
