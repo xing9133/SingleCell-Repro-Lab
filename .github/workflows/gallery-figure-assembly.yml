@@ -1,0 +1,25 @@
+name: Figure assembly vector smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gallery/FigureAssembly/**'
+      - 'tests/figure_assembly/**'
+      - '.github/workflows/gallery-figure-assembly.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pypdf reportlab
+      - run: python tests/figure_assembly/test_assembly.py results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vector-layout-synthetic-test
+          path: results/
+          retention-days: 7
