@@ -1,0 +1,61 @@
+{
+  "title": "PBMC3k UCell \u2014 six pathway scores, five panels",
+  "page_mm": [
+    190,
+    285
+  ],
+  "label_pt": 11,
+  "figure_note": "Public PBMC3k UCell | no disease groups; layout test",
+  "panels": [
+    {
+      "label": "A",
+      "file": "M01_activity_heatmap.pdf",
+      "rect_mm": [
+        5,
+        11,
+        88,
+        66
+      ]
+    },
+    {
+      "label": "B",
+      "file": "M07_pathway_correlation.pdf",
+      "rect_mm": [
+        95,
+        11,
+        90,
+        66
+      ]
+    },
+    {
+      "label": "C",
+      "file": "M02_activity_dotmatrix.pdf",
+      "rect_mm": [
+        5,
+        79,
+        180,
+        56
+      ]
+    },
+    {
+      "label": "D",
+      "file": "M03_activity_embedding.pdf",
+      "rect_mm": [
+        5,
+        137,
+        180,
+        50
+      ]
+    },
+    {
+      "label": "E",
+      "file": "M04_cell_distributions.pdf",
+      "rect_mm": [
+        5,
+        189,
+        180,
+        91
+      ]
+    }
+  ]
+}
