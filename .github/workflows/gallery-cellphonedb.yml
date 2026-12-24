@@ -1,0 +1,45 @@
+name: CellPhoneDB gallery public result validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gallery/CellPhoneDB/**'
+      - 'tests/cellphonedb_gallery/**'
+      - '.github/workflows/gallery-cellphonedb.yml'
+permissions:
+  contents: read
+jobs:
+  plot:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install isolated plotting dependencies
+        run: python -m pip install numpy==2.3.5 pandas==2.2.3 matplotlib==3.10.8
+      - name: Download fixed upstream CellPhoneDB output
+        run: |
+          mkdir -p data results
+          for file in means.txt pvalues.txt; do
+            curl -fL --retry 3 "https://raw.githubusercontent.com/zktuong/ktplotspy/fa19d6016bcba7799d9aceaf8fb329aff1af6421/data/out/$file" -o "data/$file"
+          done
+          sha256sum data/* > results/source_sha256.txt
+      - name: Render and verify public results
+        run: |
+          python gallery/CellPhoneDB/cellphonedb_gallery.py --means data/means.txt --pvalues data/pvalues.txt --out results --label 'Public kidney immune demo'
+          python tests/cellphonedb_gallery/test_cpdb.py data/means.txt data/pvalues.txt results
+          python -m pip freeze > results/python_versions.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CellPhoneDB-kidney-immune-seven-figures
+          path: |
+            results/C*.pdf
+            results/C*.png
+            results/count_matrix.csv
+            results/pair_summary.csv
+            results/manifest.json
+            results/source_sha256.txt
+            results/python_versions.txt
+          retention-days: 7
