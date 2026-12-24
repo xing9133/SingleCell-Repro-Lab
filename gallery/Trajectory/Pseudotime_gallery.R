@@ -8,6 +8,8 @@ metadata <- "data/trajectory_cells.csv" # cell_id,celltype,pseudotime,x,y
 expression <- "data/trajectory_expression.csv" # cell_id, 每个基因一列，已处理表达值
 graph <- NULL # 可选 x,y,xend,yend：真实轨迹边或 PAGA 抽象边，与 metadata 同坐标系
 graph_label <- "Existing inferred graph"
+graph_weight_col <- NULL # 仅对已有数值权重边使用，例如 PAGA_connectivity
+graph_min_weight <- NULL # 仅过滤展示，不重新推断；NULL 不过滤
 embedding_label <- "UMAP"
 expression_label <- "Log-normalized expression" # 须对应输入表达尺度
 out <- "results/trajectory_gallery"
@@ -18,6 +20,8 @@ palette <- NULL
 n_bins <- 30L # 等间隔拟时序分箱，不是等细胞数分箱
 min_bin_cells <- 3L # 不足的箱展示 NA，不外插
 point_size <- .6
+trend_mode <- "median" # median: 分箱中位数；gam: 描述性平滑曲线（不做推断检验）
+gam_k <- 5L
 dir.create(out,recursive=TRUE,showWarnings=FALSE)
 
 # ===== 2. 输入检查 =====
@@ -71,12 +75,19 @@ if(!is.null(graph)) {
  cols <- c("x","y","xend","yend")
  if(!all(cols %in% names(e))||!all(vapply(e[cols],is.numeric,logical(1)))||
     any(!is.finite(as.matrix(e[cols])))) stop("graph 坐标格式错误")
- if(nrow(e)) g1 <- g1+geom_segment(data=e,aes(x=x,y=y,xend=xend,yend=yend),
-  inherit.aes=FALSE,colour="#252525",linewidth=.45,alpha=.8)
  write.csv(e,file.path(out,"source_graph_edges.csv"),row.names=FALSE)
+ shown <- e
+ if(!is.null(graph_min_weight)) {
+  if(is.null(graph_weight_col)||!graph_weight_col %in% names(e)||!is.numeric(e[[graph_weight_col]])||
+    any(!is.finite(e[[graph_weight_col]]))||length(graph_min_weight)!=1||!is.finite(graph_min_weight)) stop("graph 权重参数非法")
+  shown <- e[e[[graph_weight_col]]>=graph_min_weight,]
+ }
+ if(nrow(shown)) g1 <- g1+geom_segment(data=shown,aes(x=x,y=y,xend=xend,yend=yend),
+  inherit.aes=FALSE,colour="#252525",linewidth=.4,alpha=.65)
+ write.csv(shown,file.path(out,"source_graph_displayed.csv"),row.names=FALSE)
 }
 g1 <- g1+coord_equal()+theme_space+
- labs(title=paste(embedding_label,"pseudotime"),subtitle=if(is.null(graph)) "No graph edges supplied" else graph_label,
+ labs(title=paste(embedding_label,"pseudotime"),subtitle=if(is.null(graph)) "No graph edges supplied" else paste0(graph_label,if(is.null(graph_min_weight)) "" else paste0("; displayed weight ≥ ",graph_min_weight)),
  caption=paste(sum(!m$ordered),"unordered cells shown in grey"))
 save_plot(g1,"T01_pseudotime_embedding",8,7)
 
@@ -110,7 +121,7 @@ ridge <- p[p$celltype %in% ridge_groups,]
 if(nrow(ridge)) {
  g4 <- ggplot(ridge,aes(pseudotime,celltype,fill=celltype))+
   geom_density_ridges(scale=1.05,alpha=.75,colour="white",linewidth=.25,rel_min_height=.01)+
-  scale_fill_manual(values=palette,guide="none")+theme_data+
+  scale_fill_manual(values=palette,guide="none")+coord_cartesian(xlim=range(p$pseudotime))+theme_data+
   labs(title="Pseudotime density",subtitle="Small or constant groups omitted; see group counts",x="Pseudotime",y=NULL)
  save_plot(g4,"T04_pseudotime_ridge",9,max(5,length(ridge_groups)*.37+2))
  write.csv(ridge,file.path(out,"source_ridge_cells.csv"),row.names=FALSE)
@@ -145,13 +156,29 @@ b <- b[order(b$gene,b$bin),]
 write.csv(long,file.path(out,"source_gene_cell_values.csv"),row.names=FALSE)
 write.csv(b,file.path(out,"source_gene_bins.csv"),row.names=FALSE)
 
-# T05：单细胞散点 + 已有表达值的总体分箱中位数线；不拟合差异显著性
+# T05：单细胞散点 + 描述性中位数线/GAM；不做差异显著性检验
+b$trend <- b$median
+trend_label <- "Black line: median per equal-width bin"
+if(trend_mode=="gam") {
+ if(!requireNamespace("mgcv",quietly=TRUE)) stop("GAM 模式需要 mgcv")
+ if(gam_k<3) stop("gam_k 至少为3")
+ for(g in genes) {
+  q <- long[long$gene==g,]
+  idx <- which(b$gene==g & b$n>=min_bin_cells)
+  if(length(unique(q$pseudotime))<gam_k||length(idx)<2) stop("GAM 拟合数据不足：",g)
+  fit <- mgcv::gam(value~s(pseudotime,bs="cs",k=gam_k),data=q,method="REML")
+  b$trend[idx] <- as.numeric(predict(fit,newdata=data.frame(pseudotime=b$mid[idx]),type="response"))
+ }
+ trend_label <- paste("Black line: descriptive GAM; k =",gam_k)
+} else if(trend_mode!="median") stop("trend_mode 应为 median 或 gam")
+write.csv(b[c("gene","bin","mid","n","trend")],file.path(out,"source_gene_trend.csv"),row.names=FALSE)
+write.csv(data.frame(trend_mode,gam_k),file.path(out,"parameters_trend.csv"),row.names=FALSE)
 g5 <- ggplot(long,aes(pseudotime,value,colour=celltype))+
  geom_point(size=.65,alpha=.42)+
- geom_line(data=b,aes(mid,median,group=gene),inherit.aes=FALSE,colour="#242424",linewidth=.75)+
+ geom_line(data=b,aes(mid,trend,group=gene),inherit.aes=FALSE,colour="#242424",linewidth=.75)+
  facet_wrap(~gene,scales="free_y",ncol=2)+scale_colour_manual(values=palette)+
  theme_data+theme(legend.position="bottom")+guides(colour=guide_legend(ncol=5,override.aes=list(alpha=1,size=2)))+
- labs(title="Gene expression along pseudotime",subtitle="Black line: median per equal-width bin",x="Pseudotime",y=expression_label,colour="Population")
+ labs(title="Gene expression along pseudotime",subtitle=trend_label,x="Pseudotime",y=expression_label,colour="Population")
 save_plot(g5,"T05_gene_trends",10,max(6,ceiling(length(genes)/2)*3+2))
 
 # T06：每个基因分箱平均表达做行内 Z-score；恒定基因不伪造变化，缺失以灰表示
