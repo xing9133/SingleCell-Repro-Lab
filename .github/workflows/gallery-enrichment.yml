@@ -1,0 +1,32 @@
+name: Enrichment gallery real GSE14308
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gallery/Enrichment/**'
+      - 'tests/enrichment_gallery/**'
+      - '.github/workflows/gallery-enrichment.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: enrichment
+          create-args: >-
+            -c conda-forge -c bioconda
+            r-base=4.3 r-ggplot2=3.5.2 r-scales r-ggrepel r-patchwork=1.3.0
+            bioconductor-fgsea
+      - name: Render and verify published ranks and gene set results
+        shell: bash -el {0}
+        run: Rscript tests/enrichment_gallery/run_public.R
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: enrichment-GSE14308-public-ranks
+          path: results/enrichment_gallery/
+          retention-days: 7
