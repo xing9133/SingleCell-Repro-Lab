@@ -66,8 +66,11 @@ if(is.null(lr_name)&&nrow(f)) {
  a <- aggregate(prob~interaction_name,f,sum)
  lr_name <- a$interaction_name[order(-a$prob,a$interaction_name)][1]
 }
-if(!is.null(lr_name)) render(d[d$interaction_name==lr_name,],"C05_specific_lr",lr_name)
-else status <- rbind(status,data.frame(id="C05_specific_lr",status="no focal pathway LR"))
+if(!is.null(lr_name)) {
+ render(d[d$interaction_name==lr_name,],"C05_specific_lr",lr_name)
+} else {
+ status <- rbind(status,data.frame(id="C05_specific_lr",status="no focal pathway LR"))
+}
 write.csv(d,file.path(out,"source_significant_lr.csv"),row.names=FALSE)
 write.csv(status,file.path(out,"render_status.csv"),row.names=FALSE)
 write.csv(data.frame(focal=focal,pathway=pathway,lr_name=if(is.null(lr_name)) "" else lr_name,threshold=threshold),file.path(out,"parameters.csv"),row.names=FALSE)
