@@ -1,0 +1,62 @@
+name: Pathway score gallery real PBMC and synthetic checks
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gallery/PathwayScores/**'
+      - 'tests/pathway_gallery/**'
+      - '.github/workflows/gallery-pathways.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: pathway-gallery
+          create-args: >-
+            -c conda-forge -c bioconda python=3.11 scanpy=1.10.4 anndata=0.10.9
+            numpy=1.26 pandas=2.2 scipy=1.13 matplotlib=3.9 umap-learn=0.5.7
+            scikit-learn=1.5.2 r-base=4.3 bioconductor-ucell bioconductor-aucell bioconductor-gsva
+      - name: Synthetic schema and numeric tests
+        shell: bash -el {0}
+        run: |
+          mkdir -p results
+          python tests/pathway_gallery/test_pathway.py results/synthetic
+          Rscript -e 'parse(file="gallery/PathwayScores/export_pathway_scores.R"); cat("Native export adapter syntax checked, not native Seurat object test\n")'
+      - name: Download public expression and fixed KEGG gene-set resource
+        shell: bash -el {0}
+        run: |
+          python tests/pathway_gallery/prepare_public.py
+          curl -fL --retry 3 https://raw.githubusercontent.com/wu-yc/scMetabolism/59d6d2b35482013a0ad8bc4db9d588aa8bb37b75/data/KEGG_metabolism_nc.gmt -o data/KEGG_metabolism_nc.gmt
+      - name: Score public expression with native methods
+        shell: bash -el {0}
+        run: Rscript tests/pathway_gallery/prepare_public.R
+      - name: Render independent result sets
+        shell: bash -el {0}
+        run: |
+          for method in ucell aucell gsva; do
+            meta=data/metadata.csv
+            if [ "$method" = gsva ]; then meta=data/metadata_gsva.csv; fi
+            python gallery/PathwayScores/pathway_gallery.py --scores "data/$method.csv" --metadata "$meta" --out "results/$method" --method "$method" --label 'Public PBMC3k; no disease groups'
+            test "$(find "results/$method" -name 'M*.pdf' | wc -l)" -eq 5
+            test "$(find "results/$method" -name 'M*.png' | wc -l)" -eq 5
+          done
+          cp data/gene_set_coverage.csv data/public_provenance.txt results/
+          python -m pip freeze > results/python_versions.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pathway-PBMC-native-UCell-AUCell-GSVA-separate-synthetic
+          path: |
+            results/
+            !results/ucell/embedding_source.csv
+            !results/aucell/embedding_source.csv
+            !results/gsva/embedding_source.csv
+            !results/ucell/cell_distribution_source.csv
+            !results/aucell/cell_distribution_source.csv
+            !results/gsva/cell_distribution_source.csv
+          retention-days: 7
