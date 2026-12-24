@@ -12,8 +12,8 @@ primary_direction <- "Up" # Up、Down、All 必须与表一致
 top_n <- 12L
 network_n <- 8L
 gene_network_n <- 5L
-max_genes <- 32L # 仅限制 E05 展示；完整边仍导出
-min_jaccard <- .15
+max_genes <- 24L # 仅限制 E05 展示；完整边仍导出
+min_jaccard <- .25
 q_floor <- 1e-16 # 仅防止作图 -log10(0)，不修改原始 P 值
 dir.create(out,recursive=TRUE,showWarnings=FALSE)
 
@@ -61,10 +61,10 @@ base <- theme_bw(base_size=11)+theme(panel.grid.minor=element_blank(),
   plot.title=element_text(face="bold",size=13),strip.background=element_rect(fill="#F1F3F5",colour=NA),
   axis.text.y=element_text(colour="#333333"))
 grad <- c("#E1EFF1","#287C8E","#8A345C")
-wrap <- function(x) label_wrap(42)(x)
+wrap <- function(x) label_wrap(42)(gsub("_"," ",x,fixed=TRUE))
 save_plot <- function(plot,id,w,h) {
-  ggsave(file.path(out,paste0(id,".pdf")),plot,width=w,height=h)
-  ggsave(file.path(out,paste0(id,".png")),plot,width=w,height=h,dpi=300)
+  ggsave(file.path(out,paste0(id,".pdf")),plot,width=w,height=h,bg="white")
+  ggsave(file.path(out,paste0(id,".png")),plot,width=w,height=h,dpi=300,bg="white")
 }
 height <- max(5,nrow(sel)*.42+2)
 # E01: 点面积是命中数，横轴是真实 GeneRatio，颜色是调整后 P 值的 -log10
@@ -123,10 +123,10 @@ edges$xend <- nodes$x[match(edges$to,nodes$ID)]
 edges$yend <- nodes$y[match(edges$to,nodes$ID)]
 visible <- edges[edges$jaccard>=min_jaccard & edges$jaccard>0,]
 g4 <- ggplot(nodes,aes(x,y))+
- geom_segment(data=visible,aes(x=x,y=y,xend=xend,yend=yend,linewidth=jaccard),inherit.aes=FALSE,colour="#8999A0",alpha=.65)+
- geom_point(aes(size=Count,colour=logq))+geom_text_repel(aes(label=wrap(label)),seed=42,size=3,max.overlaps=Inf,box.padding=.5)+
+ geom_segment(data=visible,aes(x=x,y=y,xend=xend,yend=yend,linewidth=jaccard),inherit.aes=FALSE,colour="#8999A0",alpha=.45)+
+ geom_point(aes(size=Count,colour=logq))+geom_text_repel(aes(label=wrap(label)),seed=42,size=3,max.overlaps=Inf,box.padding=.65,point.padding=.6)+
  scale_size_area(max_size=12)+scale_colour_gradientn(colours=grad,name="-log10(adj. P)")+
- scale_linewidth_continuous(range=c(.35,2.8),name="Hit Jaccard")+
+ scale_linewidth_continuous(range=c(.25,2.2),name="Hit Jaccard")+
  coord_equal(xlim=c(-1.55,1.55),ylim=c(-1.45,1.45))+theme_void(base_size=11)+
  labs(title="Enriched term overlap",subtitle=paste("Observed-hit Jaccard ≥",min_jaccard),size="Hit genes")
 save_plot(g4,"E04_hit_overlap_network",11,9)
@@ -144,7 +144,7 @@ left <- data.frame(ID=t$ID,label=t$label,y=seq(1,0,length.out=nrow(t)))
 right <- data.frame(gene=keep,y=seq(1,0,length.out=length(keep)))
 shown$y <- left$y[match(shown$ID,left$ID)]
 shown$yend <- right$y[match(shown$gene,right$gene)]
-g5 <- ggplot()+geom_segment(data=shown,aes(x=0,xend=1,y=y,yend=yend,colour=ID),alpha=.5,linewidth=.45)+
+g5 <- ggplot()+geom_segment(data=shown,aes(x=0,xend=1,y=y,yend=yend,colour=ID),alpha=.32,linewidth=.35)+
  geom_point(data=left,aes(x=0,y=y,colour=ID),size=4)+
  geom_point(data=right,aes(x=1,y=y),size=2,colour="#566573")+
  geom_text(data=left,aes(x=-.035,y=y,label=wrap(label)),hjust=1,size=3)+
@@ -162,9 +162,10 @@ if(all(c("Up","Down") %in% ud$direction)) {
  ud <- do.call(rbind,lapply(split(ud,ud$direction),rank_terms,n=top_n))
  ud$signed_logq <- ifelse(ud$direction=="Up",ud$logq,-ud$logq)
  ud$label <- factor(ud$label,levels=rev(unique(ud$label[order(ud$direction,ud$p.adjust,ud$ID)])))
+ lim <- max(1,max(abs(ud$signed_logq)))
  g7 <- ggplot(ud,aes(signed_logq,label,fill=direction))+geom_col(width=.7,position="identity")+
   geom_vline(xintercept=0,colour="grey40")+scale_fill_manual(values=c(Up="#B85C55",Down="#427CA2"))+
-  scale_y_discrete(labels=wrap)+base+
+  scale_y_discrete(labels=wrap)+scale_x_continuous(limits=c(-lim,lim),expand=expansion(mult=.04))+base+
   labs(title="ORA of up/down gene lists",subtitle="Direction denotes input gene list, not pathway activation",x="Signed -log10(adjusted P)",y=NULL,fill="Gene list")
  save_plot(g7,"E07_up_down_ORA",11,max(5,length(unique(ud$ID))*.43+2))
  write.csv(ud,file.path(out,"source_up_down.csv"),row.names=FALSE)
