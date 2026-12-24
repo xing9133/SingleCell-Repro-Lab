@@ -145,7 +145,7 @@ g7 <- ggplot(delta,aes(delta_pp,celltype,fill=delta_pp>0))+
   facet_wrap(~condition,ncol=min(3,length(condition_order)-1))+
   scale_fill_manual(values=c("TRUE"="#B85C55","FALSE"="#427CA2"),guide="none")+
   scale_x_continuous(limits=c(-lim,lim),expand=expansion(mult=.12))+
-  base+theme(axis.text.x=element_text(angle=0))+
+  base+theme(axis.text.x=element_text(angle=0,size=9),panel.spacing.x=grid::unit(1.6,"lines"))+
   labs(title=paste("Mean fraction difference vs",reference),x="Percentage-point difference",y=NULL)
 save_plot(g7,"C07_reference_delta",max(7,min(3,length(condition_order)-1)*4),
   max(4,ceiling((length(condition_order)-1)/3)*(length(celltype_order)*.35+1.8)))
