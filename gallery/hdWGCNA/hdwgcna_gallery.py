@@ -9,13 +9,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import is_color_like
-from matplotlib.lines import Line2D
 
 plt.rcParams.update({"font.size":9,"pdf.fonttype":42,"axes.spines.top":False,"axes.spines.right":False})
 
 
 def save(fig, out, name, note):
-    fig.tight_layout()
+    fig.tight_layout(rect=(0,0,1,.91) if fig.get_suptitle() else None)
     if note:
         fig.canvas.draw()
         b = fig.get_tightbbox(fig.canvas.get_renderer())
@@ -90,15 +89,17 @@ def main():
     save(fig,out,"W02_module_sizes",args.label)
 
     # W03: signed eigengene-based connectivity; no ranking by absolute value.
-    fig,axes=plt.subplots(len(mods),1,figsize=(5.6,max(3, .29*len(hubs)+.7*len(mods))),squeeze=False)
-    for ax,mod in zip(axes[:,0],mods):
+    ncols=min(3,len(mods)); nrows=int(np.ceil(len(mods)/ncols))
+    fig,axes=plt.subplots(nrows,ncols,figsize=(4.4*ncols,max(3, .29*args.top+1.4)*nrows),squeeze=False)
+    for ax,mod in zip(axes.flat,mods):
         h=hubs[hubs.module==mod].sort_values("kME")
         y=np.arange(len(h))
         ax.hlines(y,0,h.kME,color=colors[mod],lw=1.1)
         ax.scatter(h.kME,y,c=colors[mod],edgecolor="#555555",linewidth=.4,s=28)
         ax.set(yticks=y,yticklabels=h.gene,xlim=(-1.04,1.04),title=mod)
         ax.axvline(0,color="#999999",lw=.6)
-    axes[-1,0].set_xlabel("Signed kME")
+        ax.set_xlabel("Signed kME")
+    for ax in list(axes.flat)[len(mods):]: ax.set_visible(False)
     save(fig,out,"W03_hub_rank",args.label)
 
     # W04-W06: same existing eigengene matrix; no recomputation or rescaling by default.
@@ -189,8 +190,9 @@ def main():
             raise ValueError("Conflicting duplicate TOM edges")
         e=e.drop_duplicates("pair")
         e.to_csv(out/"TOM_display_edges.csv",index=False)
-        fig,axes=plt.subplots(1,len(mods),figsize=(max(4,3.7*len(mods)),4),squeeze=False)
-        for ax,mod in zip(axes[0],mods):
+        ncols=min(3,len(mods)); nrows=int(np.ceil(len(mods)/ncols))
+        fig,axes=plt.subplots(nrows,ncols,figsize=(3.7*ncols,4*nrows+.5),squeeze=False)
+        for ax,mod in zip(axes.flat,mods):
             h=hubs[hubs.module==mod]
             theta=np.linspace(0,2*np.pi,len(h),endpoint=False)
             pos=dict(zip(h.gene,np.column_stack([np.cos(theta),np.sin(theta)])))
@@ -202,6 +204,7 @@ def main():
                 ax.scatter(x,y,s=65,c=colors[mod],edgecolor="#444444",linewidth=.5,zorder=2)
                 ax.text(x*1.18,y*1.18,gene,ha="center",va="center",fontsize=8)
             ax.set(title=f"{mod} | {len(ee)} edges",aspect="equal",xlim=(-1.5,1.5),ylim=(-1.5,1.5)); ax.axis("off")
+        for ax in list(axes.flat)[len(mods):]: ax.set_visible(False)
         fig.suptitle(f"Within-module TOM links ≥ {args.tom_min:g}; no causal direction",fontsize=10)
         save(fig,out,"W07_TOM_hub_network",args.label)
     else:
