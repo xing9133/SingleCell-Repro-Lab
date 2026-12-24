@@ -20,7 +20,7 @@ jobs:
           create-args: >-
             -c conda-forge -c bioconda python=3.11 scanpy=1.10.4 anndata=0.10.9
             numpy=1.26 pandas=2.2 scipy=1.13 matplotlib=3.9 umap-learn=0.5.7
-            scikit-learn=1.5.2 r-base=4.3 bioconductor-ucell bioconductor-aucell bioconductor-gsva
+            scikit-learn=1.5.2 r-base=4.3 bioconductor-ucell bioconductor-aucell bioconductor-gsva pypdf reportlab
       - name: Synthetic schema and numeric tests
         shell: bash -el {0}
         run: |
@@ -47,6 +47,11 @@ jobs:
           done
           cp data/gene_set_coverage.csv data/public_provenance.txt results/
           python -m pip freeze > results/python_versions.txt
+      - name: Assemble real UCell PDF panels (layout pilot)
+        shell: bash -el {0}
+        run: |
+          python gallery/FigureAssembly/assemble_figure.py --layout gallery/FigureAssembly/pbmc_pathway_example.json --input-dir results/ucell --out results/assembly
+          test -s results/assembly/Figure_Combined.pdf
       - uses: actions/upload-artifact@v4
         if: always()
         with:
