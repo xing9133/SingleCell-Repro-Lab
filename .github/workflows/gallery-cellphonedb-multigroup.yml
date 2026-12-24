@@ -1,0 +1,56 @@
+name: CellPhoneDB multi-group and CellSign public validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gallery/CellPhoneDB/cpdb_multigroup.py'
+      - 'gallery/CellPhoneDB/cpdb_cellsign.py'
+      - 'tests/cellphonedb_gallery/export_multigroup.R'
+      - 'tests/cellphonedb_gallery/export_cellsign.R'
+      - 'tests/cellphonedb_gallery/test_multigroup.py'
+      - 'tests/cellphonedb_gallery/test_cellsign.py'
+      - '.github/workflows/gallery-cellphonedb-multigroup.yml'
+permissions:
+  contents: read
+jobs:
+  public_tables:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.4.3'
+      - name: Install isolated plotting environment
+        run: python -m pip install numpy==2.3.5 pandas==2.2.3 matplotlib==3.10.8
+      - name: Download fixed public ktplots outputs
+        run: |
+          mkdir -p data results
+          for file in cpdb_output.RData cpdb_output_v5.RData; do
+            curl -fL --retry 3 "https://raw.githubusercontent.com/zktuong/ktplots/9980daa6495769e6e685b16f15a89a82b7eaddd4/data/$file" -o "data/$file"
+          done
+      - name: Native CellSign and numerical verification
+        run: |
+          Rscript tests/cellphonedb_gallery/export_cellsign.R data/cpdb_output_v5.RData data/sign
+          python gallery/CellPhoneDB/cpdb_cellsign.py --means data/sign/means_v5.tsv --cellsign data/sign/cellsign_v5.tsv --out results/sign --label 'Public ktplots V5 CellSign demo'
+          python tests/cellphonedb_gallery/test_cellsign.py data/sign/means_v5.tsv data/sign/cellsign_v5.tsv results/sign
+      - name: Actual public Experiment strata, no invented condition labels
+        run: |
+          Rscript tests/cellphonedb_gallery/export_multigroup.R data/cpdb_output.RData data/group
+          python gallery/CellPhoneDB/cpdb_multigroup.py --manifest data/group/manifest.csv --mode statistical --same-scale --out results/group --label 'Public kidney immune Experiment strata'
+          python tests/cellphonedb_gallery/test_multigroup.py data/group/manifest.csv results/group
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CPDB-multigroup-and-CellSign-public
+          path: |
+            results/group/M*.pdf
+            results/group/M*.png
+            results/group/comparison_manifest.json
+            results/sign/S*.pdf
+            results/sign/S*.png
+            results/sign/cellsign_manifest.json
+          retention-days: 7
