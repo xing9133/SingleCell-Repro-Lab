@@ -49,7 +49,11 @@ def read_index(path):
 
 def save(fig, folder, name, label):
     if label:
-        fig.text(.99, .005, label, ha="right", va="bottom", fontsize=7, color="#555555")
+        fig.canvas.draw()
+        # Put the note below the actual tight bounding box, including long tick labels.
+        box = fig.get_tightbbox(fig.canvas.get_renderer())
+        fig.text(box.x1 / fig.get_figwidth(), (box.y0 - .13) / fig.get_figheight(),
+                 label, ha="right", va="top", fontsize=7, color="#555555")
     fig.savefig(folder / (name + ".pdf"), bbox_inches="tight")
     fig.savefig(folder / (name + ".png"), dpi=300, bbox_inches="tight")
     plt.close(fig)
