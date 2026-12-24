@@ -65,4 +65,23 @@ R 独立脚本直接调用 [circlize::chordDiagram](https://jokergoo.github.io/c
 Rscript cpdb_chord.R figures/pair_summary.csv dot_styles/dot_source.csv chord_figures
 ```
 
-H01 全局符合阈值互作数弦图（默认最多 20 个组合）；H02 指定 interaction ID 的原始均值弦图（默认首个符合条件的互作，可传第四个参数）。将 partner A 与 B 分区；边没有方向箭头，不把数据库列序当做配体到受体或生物学通路方向。带明确定义方向和 deconvoluted subunit 表的基因级原生 V5 弦图仍是后续任务。
+H01 全局符合阈值互作数弦图（默认最多 20 个组合）；H02 指定 interaction ID 的原始均值弦图（默认首个符合条件的互作，可传第四个参数）。将 partner A 与 B 分区；边没有方向箭头，不把数据库列序当做配体到受体或生物学通路方向。明确方向的原生 V5 弦图见 Stage 3.13.4；复合物亚基表达的专门图形仍是后续任务。
+
+
+## Stage 3.13.4 | 多组比较、CellSign 与原生方向
+
+不重复运行通讯。多组输入必须有可比较的数据库、流程及 mean 数值尺度，用户明确确认后才传 `--same-scale`。manifest.csv 三列 group,means,evidence，路径相对于 manifest；两至四组，不将 缺失的记录补零。
+
+```bash
+python cpdb_multigroup.py --manifest manifest.csv --mode statistical --same-scale --out group_figures --label "Study groups"
+python cpdb_cellsign.py --means means.tsv --cellsign CellSign_active_interactions.tsv --out sign_figures --label "Study condition"
+Rscript cpdb_direction_chord.R means.tsv relevant_interactions.tsv direction_figures deg
+```
+
+- M01 同尺度分组分面气泡；M02 分组嵌套气泡；M03 资格状态热图；M04 两组 mean 对照散点；M05 重点细胞组合哑铃；M06 共同有记录的互作计数。P/relevance 在各自输入中定义；不进行组间统计检验，不把缺失记录当零，也不将单次推断中拆出的 Experiment 当作独立生物学重复。
+- S01 CellSign 原生 0/1/unknown 热图；S02 mean 与 flag 轮廓点图；S03 每细胞组合 flagged/reported；S04 原生 classification 的 flagged/reported。0=有记录未标记，缺失=未知，1=预测性 TF 关联支持，不证明实际受体结合或 TF 活化。
+- H03 只对 native directionality 为 Ligand-Receptor 的 qualifying links 绘制方向箭头，宽度为互作计数；H04 指定单个原生 interaction ID 的弦图，宽度为 mean；默认取出现于最多 qualifying cell pairs 的互作。可传第五个参数指定 ID，第六个为 statistical mode alpha。两图默认最多20条边；其他方向类别不画箭头，复合物完整保留，不擅自拆为亚基基因对。
+
+真实结果：ktplots V5 CellSign 2440×94 means、9×85 CellSign（含元数据），四张独立图与72个值核查通过；公开肾免疫 Experiment 原始标签 RCC1 / TxK4，100个共用 cell-pairs，六张图、80个选中数值及共同记录的分母核查通过。两类图均下载逐图视觉检查，[首次真实 CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51618327408)，[10 张独立图](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51618327408/artifacts/17781109278)。原始 RCC1/TxK4 标签不推断其临床含义；不是不同运行或疾病组间的正式统计差异。
+
+另一公开的 [CellPhoneDB Nature Protocols 作者 CaseExample1](https://github.com/ventolab/CellphoneDB/tree/dc8abd15b24e1d48c8862d54e8122603630a68ed/NatureProtocols2024_case_studies/CaseExample1_differentiation/results) 固定 commit dc8abd15b24e1d48c8862d54e8122603630a68ed，直接读取作者输出（means 2516×35、relevance 175×30、CellSign 12×30，均含元数据），没有重分发输入数据。作者案例 CellSign 本地 Python 实跑 4 图，96 个原始值通过独立核查，视觉预览完成。依据[官方 v5 文档](https://cellphonedb.readthedocs.io/en/stable/RESULTS-DOCUMENTATION.html)有明确 ligand–receptor 方向的条目才允许 A 到 B 绘制箭头，图示并不是实际信号流量。原始数据 accession 未在本轮核实；暂不声称复现论文原图。
