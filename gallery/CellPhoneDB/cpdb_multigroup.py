@@ -106,7 +106,7 @@ fig.text(.01,.013,a.label+" | "+rule+" | descriptive; no group-level test",fonts
 fig.savefig(out/"M01_group_facets.pdf",bbox_inches="tight",dpi=300);fig.savefig(out/"M01_group_facets.png",bbox_inches="tight",dpi=300);plt.close(fig)
 # M02: grouped columns, group labels directly beneath pair; shared score scale.
 keys=[(c,g) for c in pairs for g in glist]
-fig,ax=plt.subplots(figsize=(max(7,.50*len(keys)+3),max(4.6,.33*len(ids)+2.5)))
+fig,ax=plt.subplots(figsize=(max(7,.50*len(keys)+3),max(5.7,.33*len(ids)+3.6)))
 for j,(c,g) in enumerate(keys):
     v=t[(t.group==g)&(t.cell_pair==c)].set_index("interaction_id").loc[ids]
     valid=v.status.ne("unknown");h=v.status.eq("qualified")
@@ -117,9 +117,12 @@ ax.set_xticks(range(len(keys)),[g for c,g in keys],rotation=45,ha="right");ax.se
 for j,c in enumerate(pairs):
     ax.text(j*len(glist)+(len(glist)-1)/2,1.02,c,transform=ax.get_xaxis_transform(),ha="center",va="bottom",fontsize=8,rotation=25)
     if j:ax.axvline(j*len(glist)-.5,color="#aaa",lw=.65)
-ax.set_ylim(len(ids)-.5,-.5);ax.set_title("Grouped bubble matrix | ring: qualifies; ×: unknown",pad=44)
+ax.set_ylim(len(ids)-.5,-.5)
+fig.suptitle("Grouped bubble matrix | ring: qualifies; ×: unknown",fontsize=11,y=.985)
 fig.colorbar(im,ax=ax,shrink=.7,label="CPDB mean (color and area)")
-save(fig,"M02_pair_group_bubbles")
+fig.text(.015,.012,a.label+" | "+rule+" | descriptive; no group-level test",fontsize=8)
+fig.tight_layout(rect=(0,.057,1,.89))
+fig.savefig(out/"M02_pair_group_bubbles.pdf",bbox_inches="tight",dpi=300);fig.savefig(out/"M02_pair_group_bubbles.png",bbox_inches="tight",dpi=300);plt.close(fig)
 # M03: qualification state heatmap, unknown distinct from not qualified.
 matrix=np.array([[{"unknown":0,"not qualified":1,"qualified":2}[t.loc[(t.group==g)&(t.cell_pair==c)&(t.interaction_id==i),"status"].iloc[0]] for c,g in keys] for i in ids])
 fig,ax=plt.subplots(figsize=(max(7,.48*len(keys)+3),max(4.5,.31*len(ids)+2.6)))
