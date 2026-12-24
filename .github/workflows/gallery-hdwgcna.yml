@@ -1,0 +1,50 @@
+name: Coexpression gallery real Paul15 and synthetic checks
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gallery/hdWGCNA/**'
+      - 'tests/hdwgcna_gallery/**'
+      - '.github/workflows/gallery-hdwgcna.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: coexpression-gallery
+          create-args: >-
+            -c conda-forge -c bioconda python=3.11 scanpy=1.10.4 anndata=0.10.9
+            numpy=1.26 pandas=2.2 scipy=1.13 matplotlib=3.9 umap-learn=0.5.7
+            scikit-learn=1.5.2 r-base=4.3 r-wgcna
+      - name: Check synthetic inputs and seven outputs
+        shell: bash -el {0}
+        run: |
+          mkdir -p results
+          python tests/hdwgcna_gallery/test_hdwgcna.py results/synthetic
+          Rscript -e 'parse(file="gallery/hdWGCNA/export_hdwgcna.R"); cat("Native adapter syntax OK; no native object test\n")'
+      - name: Prepare genuine single-cell conventional WGCNA
+        shell: bash -el {0}
+        run: |
+          python tests/hdwgcna_gallery/prepare_public.py
+          Rscript tests/hdwgcna_gallery/prepare_public.R
+      - name: Render and check public tables
+        shell: bash -el {0}
+        run: |
+          python gallery/hdWGCNA/hdwgcna_gallery.py --input data/wgcna_public --out results/public --label 'Paul15 conventional WGCNA; not hdWGCNA'
+          test "$(find results/public -name 'W*.pdf' | wc -l)" -eq 7
+          test "$(find results/public -name 'W*.png' | wc -l)" -eq 7
+          cp data/wgcna_provenance.txt results/
+          python -m pip freeze > results/python_versions.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coexpression-real-Paul15-conventional-WGCNA-and-synthetic
+          path: |
+            results/
+            !results/public/ME_embedding_source.csv
+          retention-days: 7
