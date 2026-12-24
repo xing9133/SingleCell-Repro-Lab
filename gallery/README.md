@@ -8,7 +8,7 @@
 - [Case002 六面板示例](../paper_cases/Case002_CellChat_Figure/README.md)：使用人工通讯表的视觉迭代及源数据测试已通过（[CI 证据](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51497015288)）；弦图标签留白修订已运行并预览，真实 RDS 待验证。
 - [细胞比例与组成 7 种布局](Composition/README.md)：真实 Haber 2017 小鼠 10 个样本计数表、等效 metadata 及计算检查已通过（[CI 证据](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51506969653)）；视觉精修复测通过。
 - [功能富集 7 种布局](Enrichment/README.md)：fgsea 官方 GSE14308 真实排名与 Reactome 基因集的 ORA/GSEA 结果执行与数值检查通过（[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51508774240)）；视觉精修复测已通过（[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51509028549)）。该测试不是单细胞表达数据，也未验证全部 GO/KEGG 与 gseaResult 对象版本。
-- [拟时序与分化潜能 7 种布局](Trajectory/README.md)：真实 Paul15 数据的 Scanpy DPT/PAGA 与独立的 CytoTRACE2 官方小鼠胰腺评分表通过输出及数值检查（[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51509989113)）。Monocle2/3 原生对象适配、Seurat RDS 和表型分组模式尚未实测；图边过滤和 GAM 视觉修订复测中。
+- [拟时序与分化潜能 7 种布局](Trajectory/README.md)：真实 Paul15 数据的 Scanpy DPT/PAGA 与独立的 CytoTRACE2 官方小鼠胰腺评分表通过输出及数值检查（[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51509989113)）。Monocle2/3 原生对象适配、Seurat RDS 和表型分组模式尚未实测；图边过滤和 GAM 视觉修订复测已通过（[CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51510457484)），GAM 为无约束描述性平滑，低值区可能有轻微负拟合值，默认仍使用真实分箱中位数。
 - 后续：pySCENIC、hdWGCNA、代谢图及组图。每种图形目标5–7种真正有区别的成熟布局，不因凑数牺牲准确性。
 
 目前 84 个候选布局：27 个已用真实公开表达数据或公开 PBMC 对象绘制，7 个使用真实公开样本计数表验证，7 个使用公开转录组排名与真实富集结果验证，7 个使用真实 DPT/PAGA 或公开 CytoTRACE2 预测结果验证，30 个仅通过人工 CSV 计算/绘图测试，6 个 CellChat 原生网络待完整执行验收。两个级别不可相加当作真实生物学结果；视觉审查仍需逐图进行。
