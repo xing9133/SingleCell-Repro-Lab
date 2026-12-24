@@ -151,7 +151,7 @@ hm <- function(m,ttl) ComplexHeatmap::Heatmap(sweep(as.matrix(m),1,den,"/"),
  name=ttl,col=heat_color,cluster_rows=FALSE,cluster_columns=FALSE,
  column_title=paste(ttl,"interaction strength"),column_title_gp=grid::gpar(fontsize=11,fontface="bold"),
  show_row_names=ttl=="Outgoing",row_names_side="left",rect_gp=grid::gpar(col="#DFE3E3",lwd=.4),
- top_annotation=ComplexHeatmap::HeatmapAnnotation(Cell=subtype_order,col=list(Cell=pal),show_legend=FALSE),
+ top_annotation=ComplexHeatmap::HeatmapAnnotation(Cell=subtype_order,col=list(Cell=pal),show_legend=FALSE,show_annotation_name=FALSE),
  column_names_gp=grid::gpar(fontsize=8),row_names_gp=grid::gpar(fontsize=9))
 pC <- wrap_elements(panel=grid::grid.grabExpr(ComplexHeatmap::draw(hm(out,"Outgoing")+hm(inc,"Incoming"),
  merge_legends=TRUE),width=13,height=6),clip=FALSE) +
@@ -207,7 +207,11 @@ for (i in seq_along(chosen_pairs)) {
       circos.par(gap.degree=2)
       chordDiagram(edges,order=used,grid.col=pal[used],directional=1,
                    direction.type=c("diffHeight","arrows"),link.arr.type="big.arrow",
-                   transparency=.4,annotationTrack=c("name","grid"),reduce=0)
+                   transparency=.4,annotationTrack="grid",preAllocateTracks=list(track.height=.13),reduce=0)
+      circos.trackPlotRegion(track.index=1,bg.border=NA,panel.fun=function(x,y) {
+        circos.text(CELL_META$xcenter,CELL_META$ylim[1],CELL_META$sector.index,
+          facing="clockwise",niceFacing=TRUE,adj=c(0,.5),cex=.62)
+      })
       title(main=name,cex.main=.9)
     }
   })
