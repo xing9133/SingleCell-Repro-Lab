@@ -28,4 +28,4 @@ python cellphonedb_gallery.py --means means.txt --pvalues pvalues.txt --out figu
 每张图单独保存 PDF/300 dpi PNG，附绘图源表、实际选择、阈值与输入 SHA256。默认 p<0.05 且 mean>0；CellPhoneDB 输出为置换检验 p 值，不能当作调整后 p 值或疾病差异检验；均值不等于通讯概率，预测不等于实验证实。保留原始复合物名称，绝不将 A/B 默认标为 ligand/receptor。NA 不作为证据。
 
 ## 测试记录
-本地 Python 3.11+、pandas 2.2.3、Matplotlib 3.10.8 实际运行 837 interactions × 144 cell-pairs（12 细胞类型），七张 PDF/PNG 输出并逐图预览。独立测试与输入表核查实际计数、重点组合的原始 mean/p 值一致；新 CI 将重新下载固定版本数据复验。暂未测试原生 CPDB v5 新列、DEG mode、interaction_scores、CellSign、不同日期版本或组间正式比较。后续为同一类型增加 5–7 种可选择风格，并以 v5 作者真实案例补充原生弦图（必须处理 deconvoluted 和明确方向）。
+本地 Python 3.12.16、pandas 2.2.3、Matplotlib 3.10.8 实际运行 837 interactions × 144 cell-pairs（12 细胞类型），七张 PDF/PNG 输出并逐图预览。独立测试与输入表核查实际计数、重点组合的原始 mean/p 值一致；固定数据下载与真实结果 GitHub [CI 复验通过](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51612402033)；[7 张独立 PDF/PNG artifact](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51612402033/artifacts/17779255946)（保留7天）。暂未测试原生 CPDB v5 新列、DEG mode、interaction_scores、CellSign、不同日期版本或组间正式比较。后续为同一类型增加 5–7 种可选择风格，并以 v5 作者真实案例补充原生弦图（必须处理 deconvoluted 和明确方向）。
