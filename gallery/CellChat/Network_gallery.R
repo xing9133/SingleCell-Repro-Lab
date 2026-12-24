@@ -23,7 +23,7 @@ render <- function(id,fun,w=8,h=8) {
  png(file.path(out,paste0(id,".png")),width=w,height=h,units="in",res=300)
  tryCatch(fun(),finally=dev.off())
 }
-circle <- function(m,maximum,title) netVisual_circle(m,color.use=unname(colors),
+circle <- function(m,maximum,title) netVisual_circle(m,color.use=colors,
  vertex.weight=n,weight.scale=TRUE,edge.weight.max=maximum,label.edge=FALSE,title.name=title)
 # N01/N02 全局计数和强度，分别使用各自量纲
 render("N01_count",function() circle(count,max(count),"Interaction count"))
@@ -36,8 +36,8 @@ if(any(s>0)) render("N03_sender",function() circle(s,max(weight),paste(focal,"ou
 if(any(r>0)) render("N04_receiver",function() circle(r,max(weight),paste(focal,"incoming")))
 # N05/N06 指定通路的弦图和层级图
 if(pathway %in% o@netP$pathways) {
- render("N05_pathway_chord",function() netVisual_aggregate(o,signaling=pathway,layout="chord",color.use=unname(colors)))
- if(length(groups)>=3) render("N06_pathway_hierarchy",function() netVisual_aggregate(o,signaling=pathway,layout="hierarchy",vertex.receiver=i,color.use=unname(colors)))
+ render("N05_pathway_chord",function() netVisual_aggregate(o,signaling=pathway,layout="chord",color.use=colors))
+ if(length(groups)>=3) render("N06_pathway_hierarchy",function() netVisual_aggregate(o,signaling=pathway,layout="hierarchy",vertex.receiver=i,color.use=colors))
 } else message("Pathway absent; N05/N06 skipped")
 write.csv(count,file.path(out,"source_count.csv"))
 write.csv(weight,file.path(out,"source_weight.csv"))
