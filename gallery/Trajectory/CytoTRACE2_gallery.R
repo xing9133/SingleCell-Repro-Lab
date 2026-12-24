@@ -15,8 +15,9 @@ if(input_mode=="seurat") {
  m <- o[[]]
  m[[cell_id_col]] <- rownames(m)
  rm(o)
-} else if(input_mode=="csv") m <- read.csv(input,stringsAsFactors=FALSE,check.names=FALSE)
-else stop("input_mode 必须为 csv 或 seurat")
+} else if(input_mode=="csv") {
+ m <- read.csv(input,stringsAsFactors=FALSE,check.names=FALSE)
+} else stop("input_mode 必须为 csv 或 seurat")
 if(!all(c(cell_id_col,score_col) %in% names(m))) stop("缺少 cell_id 或 CytoTRACE2 评分列")
 if(!score_col %in% c("CytoTRACE2_Score","CytoTRACE2_Relative","preKNN_CytoTRACE2_Score")) stop("请明确选择官方评分列")
 d <- data.frame(cell_id=as.character(m[[cell_id_col]]),score=m[[score_col]])
@@ -34,7 +35,7 @@ d$group <- factor(d$group,levels=group_order)
 if("CytoTRACE2_Potency" %in% names(m)) d$predicted_potency <- m$CytoTRACE2_Potency
 med <- aggregate(score~group,d,median)
 n <- table(d$group)
-valid <- names(n[n>=5])
+valid <- names(which(vapply(split(d$score,d$group),function(z) length(z)>=5&&length(unique(z))>=2,logical(1))))
 p <- ggplot(d,aes(score,group,fill=group))+
  geom_violin(data=d[d$group %in% valid,],orientation="y",scale="width",trim=TRUE,alpha=.65,colour=NA)+
  geom_boxplot(data=d[d$group %in% valid,],orientation="y",width=.14,outlier.shape=NA,fill="white",linewidth=.35)+
