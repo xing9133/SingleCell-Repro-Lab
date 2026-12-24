@@ -9,7 +9,7 @@ alpha <- if (length(args) >= 6) as.numeric(args[6]) else 0.05
 if (!is.finite(alpha) || alpha <= 0 || alpha > 1) stop("Invalid alpha")
 out <- args[3]
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
-# Preserve native column names, including the cell A|cell B separator.
+# 1. 读取原始结果；保留 cell A|cell B 列名，不重算通讯。
 m <- read.delim(args[1], check.names = FALSE, stringsAsFactors = FALSE)
 e <- read.delim(args[2], check.names = FALSE, stringsAsFactors = FALSE)
 meta <- c("id_cp_interaction","interacting_pair","partner_a","partner_b","directionality")
@@ -27,8 +27,8 @@ ev <- as.matrix(e[,pairs,drop=FALSE])
 stopifnot(is.numeric(mv),is.numeric(ev),all(is.na(mv) | (is.finite(mv)&mv>=0)),
           all(is.na(ev) | (is.finite(ev)&ev>=0&ev<=1)))
 if (mode=="deg") stopifnot(all(is.na(ev) | ev %in% c(0,1)))
-# Only explicitly curated Ligand-Receptor rows have arrows. Other interaction
-# classes and unknown evidence are not converted to directional links.
+# 2. 仅原生 directionality 明确为 Ligand-Receptor 的条目允许箭头。
+# 其他类别及缺失证据不绘制为定向链接。
 qual <- !is.na(mv) & !is.na(ev) & mv>0 & (if (mode=="deg") ev==1 else ev<alpha)
 qual[is.na(e$directionality) | e$directionality!="Ligand-Receptor",] <- FALSE
 idx <- which(qual, arr.ind=TRUE)
@@ -39,27 +39,27 @@ d <- data.frame(id=e$id_cp_interaction[idx[,1]],interaction=e$interacting_pair[i
                 source=vapply(cell,`[`,character(1),1),target=vapply(cell,`[`,character(1),2),
                 mean=mv[idx],evidence=ev[idx], stringsAsFactors=FALSE)
 write.csv(d,file.path(out,"direction_source.csv"),row.names=FALSE)
-# H03 counts, H04 only one selected native interaction (mean widths).
+# 3. H03 互作计数；H04 单一原生互作 mean。排序用 radix 保证跨语言一致。
 counts <- aggregate(list(value=rep(1,nrow(d))),d[c("source","target")],sum)
-counts <- counts[order(-counts$value,counts$source,counts$target),]
+counts <- counts[order(-counts$value,counts$source,counts$target,method="radix"),]
 counts <- head(counts,20)
 selection <- if (length(args)>=5 && nzchar(args[5])) args[5] else names(sort(table(d$id),decreasing=TRUE))[1]
 focus <- d[d$id==selection,]
 if (!nrow(focus)) stop("No qualifying links for requested interaction ID")
-focus <- focus[order(-focus$mean,focus$source,focus$target),]
+focus <- focus[order(-focus$mean,focus$source,focus$target,method="radix"),]
 focus <- head(focus,20)
 write.csv(counts,file.path(out,"H03_links.csv"),row.names=FALSE)
 write.csv(focus,file.path(out,"H04_links.csv"),row.names=FALSE)
 writeLines(c(paste("mode",mode),paste("alpha",alpha),paste("interaction",selection),
              "H03: top 20 qualifying count links; H04: top 20 qualifying mean links.",
              "Prediction, not measured signal flux. Complex identities preserved."),file.path(out,"direction_manifest.txt"))
-# Source and target sectors are separate to make arrow direction legible.
+# 4. 配体与受体扇区分开；同一细胞类型在 H03/H04 共用颜色。
+celltypes <- sort(unique(c(d$source,d$target)),method="radix")
+colours <- setNames(hcl.colors(length(celltypes),"Dark 3"),celltypes)
 draw <- function(tab, title, subtitle) {
   from <- paste0("L: ",tab$source)
   to <- paste0("R: ",tab$target)
   sectors <- c(sort(unique(from)),sort(unique(to)))
-  celltypes <- sort(unique(c(tab$source,tab$target)))
-  colours <- setNames(hcl.colors(length(celltypes),"Dark 3"),celltypes)
   grid <- setNames(colours[sub("^[LR]: ","",sectors)],sectors)
   circos.clear()
   circos.par(start.degree=90,gap.after=c(rep(2,length(unique(from))-1),12,
@@ -86,7 +86,7 @@ for (format in c("pdf","png")) {
       draw(counts,"Curated ligand-receptor prediction | link counts",paste("L: ligand cell; R: receptor cell |",rule))
     } else {
       draw(data.frame(source=focus$source,target=focus$target,value=focus$mean),
-           paste("Native interaction:",focus$interaction[1]),paste("Width: CPDB mean |",rule))
+           paste("Native interaction:",focus$interaction[1]),paste("L: ligand cell; R: receptor cell | Width: CPDB mean |",rule))
     }
     dev.off()
   }
