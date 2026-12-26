@@ -17,7 +17,7 @@
 
 此前基础统计（不含上述 CellPhoneDB 分支扩展）：112 个候选布局：108 个已使用真实公开数据/公开分析结果执行（其中36个 CellChat 的条件/谱系标签为人工演示）；另2个 SCENIC 与2个代谢通路评分图形仅通过独立人工测试；7个共表达图形的真实验证使用由 Paul15 常规 WGCNA 产生的表格，不等同于 hdWGCNA 原生对象验证。不同验证等级不等于真实疾病复现；视觉审查仍需逐图进行。
 
-- [Bulk RNA-seq 差异表达七种布局](BulkRNAseq/README.md)：Stage 3.14.1 已实现 DESeq2/limma/edgeR 结果表适配，七种独立图与源数据输出；[airway 真实数据与边界专项 CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51622867215) 已启动，验收以实际运行结果为准。
+- [Bulk RNA-seq 差异表达七种布局](BulkRNAseq/README.md)：Stage 3.14.1 三种引擎各7图、16139基因及人工边界测试均通过 [真实 CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51623241956)；[图形 artifact](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/51623241956/artifacts/17782929733)。视觉验收尚未完成。
 
 ## 每个风格的验收门槛
 1. 标注公开论文配套源码或官方工具文档，区分直接调用、原创包装与独立实现。论文未知时不假定其使用了该方法。
@@ -30,3 +30,5 @@
 **暂停自动组图研发；优先独立绘图。** 已有 FigureAssembly 原型保留但不再扩展，不设为默认步骤。选择样式后用 RStudio/Python 按章节运行，输出独立 PDF，再用自己的组图工作流排版。
 
 新增优先级：CellPhoneDB → bulk RNA-seq（DEG、样本 QC、表达、跨数据集）→ pseudobulk → NicheNet/转录调控与多数据集验证。GO/KEGG/GSEA 复用 Enrichment，常规 WGCNA 复用已有共表达基础，避免重复造轮子。空间转录组与 CUT&Tag/ChIP-seq、ATAC-seq 后续按案例开发。详细见 [绘图扩展路线](PLOTTING_ROADMAP.md)。
+
+- [Bulk 样本 QC 与热图](BulkRNAseq/QC_README.md)：Stage 3.14.2 七种独立图已提交，真实数据测试状态以 Actions 为准。
