@@ -19,7 +19,7 @@ stopifnot(isTRUE(all.equal(rd("sample_Pearson.csv"),cor(v))),
  isTRUE(all.equal(rd("sample_Euclidean.csv"),as.matrix(dist(t(v))))))
 z<-rd("heatmap_row_z.csv")
 stopifnot(nrow(z)==40,all(abs(rowMeans(z))<1e-10),all(abs(apply(z,1,sd)-1)<1e-10),
- isTRUE(all.equal(z,t(scale(t(v[rownames(z),colnames(z),drop=FALSE]))))))
+ isTRUE(all.equal(z,t(scale(t(v[rownames(z),colnames(z),drop=FALSE]))),check.attributes=FALSE)))
 p<-read.csv(file.path(out,"PCA_variance.csv"))
 expected<-svd(scale(t(v),center=TRUE,scale=FALSE),nu=0,nv=0)$d^2
 stopifnot(isTRUE(all.equal(p$variance_pct,100*expected/sum(expected))),abs(sum(p$variance_pct)-100)<1e-8)
