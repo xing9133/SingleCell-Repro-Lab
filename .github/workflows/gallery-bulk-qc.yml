@@ -1,0 +1,40 @@
+name: Bulk RNA-seq sample QC gallery
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gallery/BulkRNAseq/bulk_qc_gallery.R'
+      - 'tests/bulk_qc/**'
+      - '.github/workflows/gallery-bulk-qc.yml'
+permissions:
+  contents: read
+jobs:
+  airway:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: bulk-de
+          create-args: >-
+            r-base=4.3
+            r-ggplot2=3.5.2
+            r-ggrepel
+            bioconductor-deseq2=1.42
+            bioconductor-limma=3.58
+            bioconductor-edger=4.0
+            bioconductor-airway
+            -c conda-forge
+            -c bioconda
+          cache-environment: true
+          init-shell: bash
+      - name: Real airway VST plots and numerical checks
+        shell: bash -el {0}
+        run: Rscript tests/bulk_qc/verify_airway.R
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Bulk-QC-airway-independent-plots
+          path: qc_results/
+          retention-days: 7
