@@ -31,6 +31,6 @@
 
 新增优先级：CellPhoneDB → bulk RNA-seq（DEG、样本 QC、表达、跨数据集）→ pseudobulk → NicheNet/转录调控与多数据集验证。GO/KEGG/GSEA 复用 Enrichment，常规 WGCNA 复用已有共表达基础，避免重复造轮子。空间转录组与 CUT&Tag/ChIP-seq、ATAC-seq 后续按案例开发。详细见 [绘图扩展路线](PLOTTING_ROADMAP.md)。
 
-- [Bulk 样本 QC 与热图](BulkRNAseq/QC_README.md)：Stage 3.14.2 七种独立图、真实 GSE52778 数据和数值校验已通过 [CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/52028371325)，已查看输出并修订样本标签样式，修订版复测状态以 Actions 为准。
+- [Bulk 样本 QC 与热图](BulkRNAseq/QC_README.md)：Stage 3.14.2 七种独立图、真实 GSE52778 数据和数值校验已通过 [CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/52028371325)，样本标签精修[复测通过](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/52029071168)，[7 幅实际图](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/52029071168/artifacts/17943771126)；已查看修订后箱线图。
 
-- [Bulk 目标基因与跨队列绘图](BulkRNAseq/TARGET_README.md)：Stage 3.14.3 七类独立图形；真实 airway 单队列及人工混合队列 CI，状态见 Actions。真实独立疾病队列尚未验收。
+- [Bulk 目标基因与跨队列绘图](BulkRNAseq/TARGET_README.md)：Stage 3.14.3 七类独立图形；真实 airway 单队列七图、人工混合队列七图及恒定值三图均经 [CI](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/52029135138) 通过，[图和源表](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/52029135138/artifacts/17943238153)。真实独立疾病队列尚未验收。
