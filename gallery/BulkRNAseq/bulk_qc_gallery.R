@@ -36,7 +36,9 @@ bulk_qc_gallery <- function(expression_csv, metadata_csv, out,
   theme0 <- theme_classic(base_size=11)+theme(plot.title=element_text(face="bold"),
     plot.caption=element_text(size=8,hjust=0),legend.position="right")
   save <- function(p,name,w=7,h=5.5,heat=FALSE) {
-    p <- p+theme0+p$theme+labs(caption=foot)
+    p <- p+theme0+labs(caption=foot)
+    if(name=="Q05_distribution") p<-p+theme(axis.text.x=element_text(angle=45,hjust=1))
+    if(name=="Q07_gene_heatmap") p<-p+theme(axis.text.y=element_text(size=7))
     if(heat) p<-p+theme(axis.line=element_blank(),axis.ticks=element_blank(),axis.text.x=element_text(angle=45,hjust=1))
     ggsave(file.path(out,paste0(name,".pdf")),p,width=w,height=h,device=grDevices::cairo_pdf,bg="white")
     ggsave(file.path(out,paste0(name,".png")),p,width=w,height=h,dpi=300,bg="white")
