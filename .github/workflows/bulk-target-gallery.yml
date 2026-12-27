@@ -1,0 +1,37 @@
+name: Bulk target expression gallery
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gallery/BulkRNAseq/bulk_target_gallery.R'
+      - 'tests/bulk_target/**'
+      - '.github/workflows/bulk-target-gallery.yml'
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: bulk-de
+          create-args: >-
+            r-base=4.3
+            r-ggplot2=3.5.2
+            r-ggrepel
+            bioconductor-deseq2=1.42
+            bioconductor-limma=3.58
+            bioconductor-edger=4.0
+            bioconductor-airway
+            -c conda-forge
+            -c bioconda
+          cache-environment: true
+          init-shell: bash
+      - run: Rscript tests/bulk_target/verify_airway.R
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bulk-target-gallery
+          path: target_artifact/
