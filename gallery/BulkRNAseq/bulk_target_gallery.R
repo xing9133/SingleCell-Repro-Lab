@@ -93,7 +93,7 @@ bulk_target_gallery <- function(expression_csv, out_dir, reference, case,
   height <- max(3.7,2.8*ceiling(length(blocks)/ncol)+0.7)
   width <- max(5,3.8*min(length(blocks),ncol))
   save_plot <- function(p,name,w=width,h=height) {
-    ggsave(file.path(out_dir,paste0(name,".pdf")),p,width=w,height=h,limitsize=FALSE)
+    ggsave(file.path(out_dir,paste0(name,".pdf")),p,width=w,height=h,device=grDevices::cairo_pdf,bg="white",limitsize=FALSE)
     ggsave(file.path(out_dir,paste0(name,".png")),p,width=w,height=h,dpi=300,limitsize=FALSE)
     manifest <<- rbind(manifest,data.frame(plot=name,status="written",reason=""))
   }
@@ -128,7 +128,7 @@ bulk_target_gallery <- function(expression_csv, out_dir, reference, case,
       geom_hline(yintercept=0,linetype=2,color="grey55") +
       geom_point(position=position_jitter(width=.12,height=0,seed=42),size=2.4,color=colors[2]) +
       stat_summary(fun=median,geom="point",shape=23,size=3,fill="white") +
-      facets + theme_pub + labs(title="Within-subject change",x=NULL,y=paste(case,"−",reference),
+      facets + theme_pub + labs(title="Within-subject change",x=NULL,y=paste(case,"-",reference),
                                 caption="Each point = one matched subject; diamond = median.")
     save_plot(p,"G04_paired_delta")
   } else {
