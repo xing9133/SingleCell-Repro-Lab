@@ -40,4 +40,4 @@ G01–G05 使用每队列/基因独立纵轴及尺度标签。G06 样本轴显�
 
 参照 [ggplot2 boxplot](https://ggplot2.tidyverse.org/reference/geom_boxplot.html)、[violin](https://ggplot2.tidyverse.org/reference/geom_violin.html)、[DESeq2 vignette](https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html) 的成熟范式，独立实现。不是照搬已发表图或付费脚本。
 
-CI 使用 GSE52778 airway 的真实 8 个样本、4 个配对细胞系；DESeq2 ~cell+dex 模型产生 log2FC 及未校正的 95% Wald 区间（log2FC ± 1.96×lfcSE），VST 用于表达图。示例基因按同队列 FDR 选取，不能作为独立验证。人工第二队列只验证跨尺度/配对混合输入与图形逻辑；真实独立疾病队列尚待验收。另对恒定值、反向对比及不完整配对做边界检查。测试状态见 GitHub Actions。
+CI 使用 GSE52778 airway 的真实 8 个样本、4 个配对细胞系；DESeq2 ~cell+dex 模型产生 log2FC 及未校正的 95% Wald 区间（log2FC ± 1.96×lfcSE），VST 用于表达图。示例基因按同队列 FDR 选取，不能作为独立验证。人工第二队列只验证跨尺度/配对混合输入与图形逻辑；真实独立疾病队列尚待验收。另对恒定值、反向对比及不完整配对做边界检查。最终[CI 通过](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/52029135138)，[图和源表 artifact](https://github.com/xing9133/SingleCell-Repro-Lab/actions/runs/52029135138/artifacts/17943238153)：真实 7 图、混合人工 7 图、恒定值 3 图及拒绝异常输入全部通过；已检查真实图及混合队列森林/热图。
