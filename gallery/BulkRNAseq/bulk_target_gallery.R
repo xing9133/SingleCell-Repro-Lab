@@ -61,7 +61,7 @@ bulk_target_gallery <- function(expression_csv, out_dir, reference, case,
     e <- read.csv(effects_csv, stringsAsFactors=FALSE, colClasses="character")
     ef <- c("study","gene","log2FC","lower","upper","method","contrast","interval")
     if (!all(ef %in% names(e)) || anyNA(e[ef]) ||
-        any(vapply(e[ef],function(x) any(!nzchar(trimws(x))),logical(1))) stop("效果表字段不完整")
+        any(vapply(e[ef],function(x) any(!nzchar(trimws(x))),logical(1)))) stop("效果表字段不完整")
     if (!is.null(genes)) e <- e[e$gene %in% genes,,drop=FALSE]
     if (!nrow(e) || anyDuplicated(e[c("study","gene")])) stop("效果表为空或重复")
     keys <- unique(d[c("study","gene")])
