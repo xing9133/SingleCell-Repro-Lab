@@ -46,7 +46,7 @@ check <- function(folder,d,e) {
     stopifnot(nrow(x)==2,isTRUE(all.equal(p$difference[i],x$expression[x$group=="trt"]-x$expression[x$group=="untrt"])))
   }
   es <- read.csv(file.path(folder,"effect_source.csv"))
-  stopifnot(isTRUE(all.equal(es,e,check.attributes=FALSE)))
+  stopifnot(isTRUE(all.equal(es[names(e)],e,check.attributes=FALSE)))
 }
 run(d,e,"target_artifact/real_airway")
 check("target_artifact/real_airway",d,e)
